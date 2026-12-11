@@ -1,539 +1,355 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { MarketingImage } from '@/components/marketing-image';
-import { useAuth } from '@/contexts/AuthContext';
-import { useLoginModal } from '@/contexts/LoginModalContext';
-import { AccountMenuDropdown } from '@/components/account-menu-dropdown';
-import { saveNewsletterLead } from '@/lib/firebase/firestore';
-import { JoinPhotographerModal } from '@/components/join-photographer-modal';
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import {
-  GraduationCap,
-  Calendar,
-  User,
-  HeartHandshake,
-  Sparkles,
-  Plus,
-  Search,
-  Briefcase,
-  CheckCircle2,
-  ShieldCheck,
-  Link2,
-} from 'lucide-react';
-import { useCallback, useState } from 'react';
+  ArrowUpRight,
+  ArrowRight,
+  Aperture,
+  Check,
+  Camera,
+} from "lucide-react";
+import { MarketingImage } from "@/components/marketing-image";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
+import { JoinPhotographerModal } from "@/components/join-photographer-modal";
+import { saveNewsletterLead } from "@/lib/firebase/firestore";
+import { FotoWordmark } from "@/components/foto-wordmark";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
-function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-}
-
-function LandingNav() {
-  const { user, loading } = useAuth();
-  const { openLoginModal } = useLoginModal();
-
-  return (
-    <header className='sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md'>
-      <div className='mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6 lg:px-8'>
-        <Link
-          href='/'
-          className='flex min-w-0 shrink items-center gap-1.5 sm:gap-3'
-          aria-label='Fotomatic home'
-        >
-          <MarketingImage
-            file='fotomaticLogo.png'
-            alt=''
-            width={40}
-            height={40}
-            priority
-            className='h-7 w-7 shrink-0 object-contain sm:h-9 sm:w-9'
-          />
-          <MarketingImage
-            file='fotomatic.jpg'
-            alt='Fotomatic'
-            width={160}
-            height={40}
-            priority
-            className='h-5 w-auto max-w-[108px] object-contain object-left sm:h-7 sm:max-w-[180px]'
-          />
-        </Link>
-        <nav className='flex shrink-0 items-center gap-2 text-sm font-medium text-zinc-600 sm:gap-6'>
-          <div className='hidden items-center gap-6 sm:flex'>
-            <button
-              type='button'
-              className='cursor-pointer transition-colors hover:text-zinc-900'
-              onClick={() => scrollToId('how-it-works')}
-            >
-              How It Works
-            </button>
-            <button
-              type='button'
-              className='cursor-pointer transition-colors hover:text-zinc-900'
-              onClick={() => scrollToId('what-is-fotomatic')}
-            >
-              About Us
-            </button>
-            {!loading && !user ? (
-              <button
-                type='button'
-                onClick={() => openLoginModal()}
-                className='transition-colors hover:text-zinc-900'
-              >
-                Log In
-              </button>
-            ) : null}
-          </div>
-          {!loading &&
-            (user ? (
-              <AccountMenuDropdown />
-            ) : (
-              <button
-                type='button'
-                onClick={() => scrollToId('get-started')}
-                className='rounded-full bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 sm:px-4 sm:text-sm'
-              >
-                Get Started
-              </button>
-            ))}
-        </nav>
-      </div>
-    </header>
-  );
-}
-
-export function LandingPage() {
+export function LandingPage({
+  photographerEntry = false,
+}: {
+  photographerEntry?: boolean;
+}) {
   const { userData } = useAuth();
   const { openLoginModal } = useLoginModal();
-  const joinPhotographerDisabled = userData?.role === 'photographer';
-  const joinPhotographerTitle = joinPhotographerDisabled
-    ? 'You are already a photographer.'
-    : undefined;
-  const [joinModalOpen, setJoinModalOpen] = useState(false);
-  const [joinModalKey, setJoinModalKey] = useState(0);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterStatus, setNewsletterStatus] = useState<
-    'idle' | 'loading' | 'ok' | 'err'
-  >('idle');
-
-  const onNewsletter = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = newsletterEmail.trim();
-      if (!trimmed || !trimmed.includes('@')) {
-        setNewsletterStatus('err');
-        return;
-      }
-      setNewsletterStatus('loading');
-      const ok = await saveNewsletterLead(trimmed);
-      setNewsletterStatus(ok ? 'ok' : 'err');
-      if (ok) setNewsletterEmail('');
-    },
-    [newsletterEmail],
+  const [joinOpen, setJoinOpen] = useState(false);
+  const [joinKey, setJoinKey] = useState(0);
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "ok" | "err">(
+    "idle",
   );
-
-  const openJoinModal = useCallback(() => {
-    setJoinModalKey((k) => k + 1);
-    setJoinModalOpen(true);
-  }, []);
+  const join = () => {
+    setJoinKey((k) => k + 1);
+    setJoinOpen(true);
+  };
+  const login = () =>
+    openLoginModal(
+      photographerEntry ? { redirectTo: "/photographer" } : undefined,
+    );
+  async function subscribe(e: FormEvent) {
+    e.preventDefault();
+    setStatus("loading");
+    try {
+      const ok = await saveNewsletterLead(email.trim());
+      setStatus(ok ? "ok" : "err");
+      if (ok) setEmail("");
+    } catch {
+      setStatus("err");
+    }
+  }
 
   return (
-    <div className='min-h-screen bg-white text-zinc-900'>
-      <LandingNav />
-      <JoinPhotographerModal
-        key={joinModalKey}
-        open={joinModalOpen}
-        onClose={() => setJoinModalOpen(false)}
-      />
+    <div className="foto-site">
+      <a href="#main-content" className="foto-skip">
+        Skip to content
+      </a>
+      <header className="foto-nav">
+        <Link href="/" aria-label="Fotomatic home">
+          <FotoWordmark />
+        </Link>
+        <nav aria-label="Main navigation" className="foto-nav-links">
+          <Link href="/photographers">Find a photographer</Link>
+          <a href="#how-it-works">How it works</a>
+          <a href="#for-photographers">For photographers</a>
+        </nav>
+        <button onClick={login} className="foto-login">
+          Log in <ArrowUpRight size={16} />
+        </button>
+      </header>
 
-      <section className='border-b border-zinc-100'>
-        <div className='mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-20'>
-          <div className='space-y-8 text-center lg:text-left'>
-            <h1 className='font-serif text-4xl font-medium tracking-tight text-balance text-zinc-900 md:text-5xl lg:text-[3.25rem] lg:leading-[1.1]'>
-              Your moments,{' '}
-              <span className='italic text-amber-800/90'>beautifully</span>{' '}
-              preserved.
+      <main id="main-content">
+        <section className="foto-hero foto-container">
+          <div className="foto-hero-copy">
+            <p className="foto-eyebrow">
+              <span className="foto-live-dot" /> A little less searching. A lot
+              more creating.
+            </p>
+            <h1>
+              {photographerEntry ? (
+                <>
+                  Your next gig.
+                  <br />
+                  Your best <span>shot.</span>
+                </>
+              ) : (
+                <>
+                  Good moments.
+                  <br />
+                  Great <span>photographers.</span>
+                </>
+              )}
             </h1>
-            <p className='mx-auto max-w-xl text-lg leading-relaxed text-zinc-600 lg:mx-0'>
-              Fotomatic connects you to trusted photographers who capture life’s
-              most important moments — simply, reliably, and beautifully.
-            </p>
-            <div className='flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start'>
-              <Link
-                href='/photographers'
-                className='inline-flex cursor-pointer items-center justify-center rounded-xl bg-zinc-900 px-8 py-4 text-base font-semibold text-white shadow-md shadow-zinc-900/10 transition-colors hover:bg-zinc-800'
-              >
-                Find a Photographer
-              </Link>
-              <span className='inline-flex' title={joinPhotographerTitle}>
+            <div className="foto-hero-bottom">
+              <p>
+                {photographerEntry
+                  ? "Show your work. Connect with clients. Keep every booking in one place. This is your space to grow."
+                  : "Find a photographer you love. Book your shoot. Make something worth keeping."}
+              </p>
+              <div className="foto-actions">
+                {photographerEntry ? (
+                  <button onClick={login} className="foto-button">
+                    Open your studio <ArrowUpRight size={19} />
+                  </button>
+                ) : (
+                  <Link href="/photographers" className="foto-button">
+                    Find your photographer <ArrowUpRight size={19} />
+                  </Link>
+                )}
                 <button
-                  type='button'
-                  onClick={openJoinModal}
-                  disabled={joinPhotographerDisabled}
-                  className='inline-flex cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 py-4 text-base font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-white'
+                  onClick={join}
+                  disabled={userData?.role === "photographer"}
+                  className="foto-text-button"
                 >
-                  Join as a Photographer
+                  {photographerEntry
+                    ? "Join as a photographer"
+                    : "I’m a photographer"}{" "}
+                  <ArrowRight size={17} />
                 </button>
-              </span>
+              </div>
             </div>
-            <p className='text-sm text-zinc-500'>
-              <button
-                type='button'
-                onClick={() => openLoginModal()}
-                className='cursor-pointer underline underline-offset-4'
-              >
-                Already have an account? Log in
-              </button>
-            </p>
           </div>
-          <div className='relative aspect-[4/3] w-full lg:aspect-[5/4]'>
-            <div className='absolute inset-0 overflow-hidden rounded-3xl shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-900/5'>
+          <div
+            className="foto-photo-grid"
+            aria-label="Moments captured through photography"
+          >
+            <div className="foto-photo foto-photo-main">
               <MarketingImage
-                file='fotomatic0.jpg'
-                alt=''
+                file={
+                  photographerEntry ? "photographer1.jpeg" : "fotomatic0.jpg"
+                }
+                alt={
+                  photographerEntry
+                    ? "Photographer at work with a camera"
+                    : "Graduate celebrating in a cap and gown"
+                }
                 fill
-                sizes='(max-width: 1024px) 100vw, 50vw'
-                className='object-cover'
                 priority
+                sizes="(max-width: 700px) 70vw, 55vw"
+              />
+              <div className="foto-photo-caption">
+                <span>
+                  {photographerEntry
+                    ? "Behind every great moment."
+                    : "The next chapter starts here."}
+                </span>
+                <span>01 / 03</span>
+              </div>
+            </div>
+            <div className="foto-photo foto-photo-second">
+              <MarketingImage
+                file="fotomatic1.jpg"
+                alt="A couple sharing a quiet moment on their wedding day"
+                fill
+                priority
+                sizes="(max-width: 700px) 30vw, 25vw"
+              />
+              <span className="foto-image-tag">Made to remember</span>
+            </div>
+            <div className="foto-photo foto-photo-third">
+              <MarketingImage
+                file="fotomatic2.jpg"
+                alt="An intimate outdoor couple portrait"
+                fill
+                sizes="25vw"
               />
             </div>
+            <div className="foto-photo-note">
+              <Aperture size={28} strokeWidth={1.2} />
+              <p>
+                Real connections.
+                <br />
+                Beautifully captured.
+              </p>
+              <ArrowUpRight size={21} />
+            </div>
           </div>
-        </div>
-      </section>
+          <div className="foto-category-line">
+            <span>Every kind of moment.</span>
+            <span>Portraits</span>
+            <i>✳</i>
+            <span>Weddings</span>
+            <i>✳</i>
+            <span>Graduations</span>
+            <i>✳</i>
+            <span>Events</span>
+          </div>
+        </section>
 
-      <section
-        id='what-is-fotomatic'
-        className='border-b border-zinc-100 bg-[#faf8f5] py-20'
-      >
-        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-          <div className='mx-auto max-w-3xl space-y-4 text-center'>
-            <p className='text-[11px] font-semibold tracking-[0.22em] text-amber-900/70'>
-              WHAT IS FOTOMATIC?
-            </p>
-            <p className='font-serif text-2xl font-medium tracking-tight text-balance text-zinc-900 md:text-3xl md:leading-snug'>
-              Fotomatic is a trusted network of professional photographers you
-              can count on for life’s most important moments.
-            </p>
+        <ScrollReveal className="foto-section foto-container" id="how-it-works">
+          <div className="foto-section-heading">
+            <div>
+              <p className="foto-eyebrow">Less admin. More memories.</p>
+              <h2>
+                A great shoot starts
+                <br />
+                with a simple connection.
+              </h2>
+            </div>
+            <Link href="/photographers" className="foto-text-button">
+              Explore photographers <ArrowUpRight size={18} />
+            </Link>
           </div>
-          <div className='mt-14 flex flex-wrap justify-center gap-10 md:gap-14'>
+          <div className="foto-steps">
             {[
-              { icon: GraduationCap, label: 'Graduation' },
-              { icon: Calendar, label: 'Events' },
-              { icon: User, label: 'Portraits' },
-              { icon: HeartHandshake, label: 'Weddings' },
-              { icon: Sparkles, label: 'Milestones' },
-              { icon: Plus, label: 'And more' },
-            ].map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className='flex w-[104px] flex-col items-center gap-3'
-              >
-                <div className='flex h-14 w-14 items-center justify-center rounded-full bg-white text-amber-800 shadow-sm ring-1 ring-zinc-900/5'>
-                  <Icon className='h-6 w-6' strokeWidth={1.5} />
-                </div>
-                <span className='text-center text-sm font-medium text-zinc-700'>
-                  {label}
-                </span>
+              [
+                "01",
+                "Find your person.",
+                "Explore portfolios, compare styles, and find someone who sees your vision.",
+              ],
+              [
+                "02",
+                "Make it a date.",
+                "Send a booking request. Agree on the details directly with your photographer.",
+              ],
+              [
+                "03",
+                "Be in the moment.",
+                "Show up, be yourself, and let your photographer take it from there.",
+              ],
+            ].map(([n, title, copy]) => (
+              <div key={n} className="foto-step">
+                <span>{n}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </ScrollReveal>
 
-      <section id='how-it-works' className='border-b border-zinc-100 py-20'>
-        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-          <div className='text-center'>
-            <h2 className='font-serif text-3xl font-medium tracking-tight text-zinc-900 md:text-4xl'>
-              <span className='text-zinc-800'>Simple.</span>{' '}
-              <span className='text-amber-900/85'>Seamless.</span>{' '}
-              <span className='text-zinc-800'>Reliable.</span>
-            </h2>
-          </div>
-          <div className='mt-16 space-y-20'>
-            <div>
-              <p className='text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/80'>
-                For Clients
+        <ScrollReveal className="foto-container" id="for-photographers">
+          <section className="foto-for-creators">
+            <div className="foto-creator-image">
+              <MarketingImage
+                file="photographer1.jpeg"
+                alt="Photographer composing a shot"
+                fill
+                sizes="(max-width: 700px) 100vw, 45vw"
+              />
+              <span className="foto-image-tag">
+                <Camera size={15} /> Your craft. Your business.
+              </span>
+            </div>
+            <div className="foto-creator-copy">
+              <p className="foto-eyebrow">
+                Made for the people behind the lens
               </p>
-              <div className='mt-8 grid gap-6 md:grid-cols-3'>
-                {[
-                  {
-                    icon: Search,
-                    title: 'Find a photographer',
-                    desc: 'Browse vetted professionals matched to your moment and style.',
-                  },
-                  {
-                    icon: ShieldCheck,
-                    title: 'Book with confidence',
-                    desc: 'Clear expectations, responsive communication, and zero guesswork.',
-                  },
-                  {
-                    icon: CheckCircle2,
-                    title: 'Enjoy your memories',
-                    desc: 'Gallery-ready images you’ll be proud to share and revisit.',
-                  },
-                ].map(({ icon: Icon, title, desc }) => (
-                  <div
-                    key={title}
-                    className='rounded-2xl bg-[#faf8f5] p-8 text-center shadow-sm ring-1 ring-zinc-900/5'
-                  >
-                    <div className='mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-800 shadow-sm'>
-                      <Icon className='h-5 w-5' strokeWidth={1.75} />
-                    </div>
-                    <h3 className='mt-5 font-serif text-lg font-semibold text-zinc-900'>
-                      {title}
-                    </h3>
-                    <p className='mt-2 text-sm leading-relaxed text-zinc-600'>
-                      {desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className='text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/80'>
-                For Photographers
-              </p>
-              <div className='mt-8 grid gap-6 md:grid-cols-3'>
-                {[
-                  {
-                    icon: Link2,
-                    title: 'Join the network',
-                    desc: 'Tell us about your work and the clients you love serving.',
-                  },
-                  {
-                    icon: Briefcase,
-                    title: 'Get matched with clients',
-                    desc: 'We connect you with people planning shoots that fit your craft.',
-                  },
-                  {
-                    icon: Sparkles,
-                    title: 'Do your best work',
-                    desc: 'We handle the experience so you can stay behind the lens.',
-                  },
-                ].map(({ icon: Icon, title, desc }) => (
-                  <div
-                    key={title}
-                    className='rounded-2xl bg-[#faf8f5] p-8 text-center shadow-sm ring-1 ring-zinc-900/5'
-                  >
-                    <div className='mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-amber-800 shadow-sm'>
-                      <Icon className='h-5 w-5' strokeWidth={1.75} />
-                    </div>
-                    <h3 className='mt-5 font-serif text-lg font-semibold text-zinc-900'>
-                      {title}
-                    </h3>
-                    <p className='mt-2 text-sm leading-relaxed text-zinc-600'>
-                      {desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id='trust-quality' className='border-b border-zinc-100 py-20'>
-        <div className='mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8'>
-          <div className='space-y-6'>
-            <p className='text-xs font-semibold uppercase tracking-[0.2em] text-amber-900/75'>
-              Quality you can trust
-            </p>
-            <h2 className='font-serif text-3xl font-medium text-balance text-zinc-900 md:text-4xl md:leading-tight'>
-              Every photographer is carefully selected.
-            </h2>
-            <p className='leading-relaxed text-zinc-600'>
-              We vet every photographer for quality, reliability, and
-              professionalism — so you never have to guess.
-            </p>
-            <ul className='space-y-3 text-sm text-zinc-700'>
-              {[
-                'Carefully vetted professionals',
-                'Consistent quality and reliability',
-                'A focus on experience and results',
-              ].map((t) => (
-                <li key={t} className='flex gap-3'>
-                  <CheckCircle2 className='mt-0.5 h-4 w-4 shrink-0 text-amber-800' />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <p className='text-xs text-zinc-500'>
-              Trusted by graduates from House of Stole.
-            </p>
-          </div>
-          <div className='relative'>
-            <div className='grid grid-cols-2 gap-3'>
-              {[
-                'fotomatic1.jpg',
-                'fotomatic2.jpg',
-                'fotomatic3.jpg',
-                'fotomatic4.jpg',
-              ].map((img) => (
-                <div
-                  key={img}
-                  className='relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md ring-1 ring-zinc-900/5'
-                >
-                  <MarketingImage
-                    file={img}
-                    alt=''
-                    fill
-                    sizes='(max-width: 768px) 50vw, 25vw'
-                    className='object-cover'
-                  />
-                </div>
-              ))}
-            </div>
-            <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-4'>
-              <div className='max-w-[280px] rounded-2xl bg-white/95 px-7 py-5 text-center shadow-lg shadow-zinc-900/10 ring-1 ring-zinc-900/5 backdrop-blur-sm'>
-                <p className='font-serif text-lg font-semibold text-zinc-900'>
-                  Trusted Professionals
-                </p>
-                <p className='mt-2 text-sm leading-relaxed text-zinc-600'>
-                  Quality. Reliability. Peace of mind.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id='get-started' className='bg-white py-20'>
-        <div className='mx-auto max-w-5xl px-4 sm:px-6 lg:px-8'>
-          <div className='rounded-3xl bg-[#faf8f5] p-8 shadow-lg shadow-zinc-900/5 ring-1 ring-zinc-900/5 md:p-14'>
-            <div className='space-y-3 text-center'>
-              <h2 className='font-serif text-3xl font-medium text-zinc-900 md:text-4xl'>
-                Ready to get started?
-              </h2>
-              <p className='mx-auto max-w-2xl text-zinc-600'>
-                Whether you’re booking your next photoshoot or growing your
-                photography business, Fotomatic is here for you.
-              </p>
-            </div>
-            <div className='mt-12 grid gap-6 md:grid-cols-2'>
-              <div className='rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-zinc-900/5'>
-                <p className='font-medium text-zinc-900'>
-                  Looking for a photographer?
-                </p>
-                <Link
-                  href='/photographers'
-                  className='mt-5 inline-flex cursor-pointer rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800'
-                >
-                  Browse Photographers
-                </Link>
-              </div>
-              <div className='rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-zinc-900/5'>
-                <p className='font-medium text-zinc-900'>
-                  Are you a photographer?
-                </p>
-                <span className='mt-5 inline-flex' title={joinPhotographerTitle}>
-                  <button
-                    type='button'
-                    onClick={openJoinModal}
-                    disabled={joinPhotographerDisabled}
-                    className='inline-flex cursor-pointer rounded-xl border border-zinc-200 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-white'
-                  >
-                    Apply to Join
-                  </button>
+              <h2>
+                You focus on
+                <br />
+                the good shots.
+                <br />
+                <span>
+                  We’ll help with
+                  <br />
+                  the next gig.
                 </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer className='border-t border-zinc-200 bg-white py-9'>
-        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
-          <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8'>
-            <div className='lg:col-span-5'>
-              <div className='flex items-center gap-2 sm:gap-3'>
-                <MarketingImage
-                  file='fotomaticLogo.png'
-                  alt=''
-                  width={36}
-                  height={36}
-                  className='h-8 w-8 object-contain'
-                />
-                <MarketingImage
-                  file='fotomatic.jpg'
-                  alt='Fotomatic'
-                  width={140}
-                  height={36}
-                  className='h-6 w-auto max-w-[140px] object-contain'
-                />
-              </div>
-              <p className='mt-2 max-w-xs text-sm leading-relaxed text-zinc-600'>
-                Your moments, beautifully preserved.
+              </h2>
+              <p>
+                A home for your portfolio. A place to connect with clients. A
+                simpler way to manage your bookings.
               </p>
-            </div>
-            <div className='grid gap-8 sm:grid-cols-2 lg:col-span-7'>
-              <div>
-                <p className='text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500'>
-                  Explore
-                </p>
-                <ul className='mt-4 space-y-3 text-sm text-zinc-700'>
-                  <li>
-                    <button
-                      type='button'
-                      onClick={() => scrollToId('how-it-works')}
-                      className='cursor-pointer text-left transition-colors hover:text-zinc-900'
-                    >
-                      How It Works
-                    </button>
+              <ul>
+                {[
+                  "Let your work do the talking",
+                  "Keep requests and messages together",
+                  "Manage your shoots in one place",
+                ].map((t) => (
+                  <li key={t}>
+                    <Check size={16} />
+                    {t}
                   </li>
-                  <li>
-                    <button
-                      type='button'
-                      onClick={() => scrollToId('what-is-fotomatic')}
-                      className='cursor-pointer text-left transition-colors hover:text-zinc-900'
-                    >
-                      About Us
-                    </button>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <p className='text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500'>
-                  Stay in the loop
-                </p>
-                <p className='mt-4 text-sm text-zinc-600'>
-                  Occasional updates on launches, tips, and photographer
-                  opportunities.
-                </p>
-                <form onSubmit={onNewsletter} className='mt-4 flex gap-2'>
-                  <input
-                    type='email'
-                    placeholder='Email address'
-                    className='min-w-0 flex-1 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-900/20'
-                    value={newsletterEmail}
-                    onChange={(e) => {
-                      setNewsletterEmail(e.target.value);
-                      if (newsletterStatus !== 'idle')
-                        setNewsletterStatus('idle');
-                    }}
-                  />
-                  <button
-                    type='submit'
-                    disabled={newsletterStatus === 'loading'}
-                    className='shrink-0 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60'
-                  >
-                    {newsletterStatus === 'loading' ? '…' : 'Join'}
-                  </button>
-                </form>
-                {newsletterStatus === 'ok' ? (
-                  <p className='mt-2 text-xs font-medium text-emerald-700'>
-                    You’re on the list.
-                  </p>
-                ) : null}
-                {newsletterStatus === 'err' ? (
-                  <p className='mt-2 text-xs font-medium text-red-600'>
-                    Enter a valid email.
-                  </p>
-                ) : null}
-              </div>
+                ))}
+              </ul>
+              <button
+                onClick={join}
+                disabled={userData?.role === "photographer"}
+                className="foto-button foto-button-light"
+              >
+                Join as a photographer <ArrowUpRight size={19} />
+              </button>
             </div>
-          </div>
-          <p className='mt-8 border-t border-zinc-100 pt-6 text-center text-xs text-zinc-500'>
-            © {new Date().getFullYear()} Fotomatic. All rights reserved.
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal className="foto-closing foto-container">
+          <p className="foto-eyebrow">
+            Big milestones. Small moments. All yours.
           </p>
+          <h2>
+            Make it a moment
+            <br />
+            <span>worth keeping.</span>
+          </h2>
+          <Link href="/photographers" className="foto-button">
+            Find your photographer <ArrowUpRight size={19} />
+          </Link>
+        </ScrollReveal>
+      </main>
+
+      <footer className="foto-footer foto-container">
+        <div>
+          <Link href="/" aria-label="Fotomatic home">
+            <FotoWordmark />
+          </Link>
+          <p>Good people. Great photography.</p>
+        </div>
+        <form onSubmit={subscribe}>
+          <label htmlFor="foto-email">Fresh inspiration, occasionally.</label>
+          <div>
+            <input
+              id="foto-email"
+              type="email"
+              required
+              placeholder="Your email address"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setStatus("idle");
+              }}
+            />
+            <button
+              type="submit"
+              disabled={status === "loading"}
+              aria-label="Subscribe to updates"
+            >
+              <ArrowRight size={20} />
+            </button>
+          </div>
+          <p role="status">
+            {status === "ok"
+              ? "You’re on the list."
+              : status === "err"
+                ? "Couldn’t subscribe. Please try again."
+                : ""}
+          </p>
+        </form>
+        <div className="foto-footer-bottom">
+          <span>© {new Date().getFullYear()} Fotomatic</span>
+          <nav aria-label="Footer navigation">
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+          <span>Life happens. Capture it.</span>
         </div>
       </footer>
+      <JoinPhotographerModal
+        key={joinKey}
+        open={joinOpen}
+        onClose={() => setJoinOpen(false)}
+      />
     </div>
   );
 }

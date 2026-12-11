@@ -1,9 +1,8 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { MarketingImage } from '@/components/marketing-image';
-import { usePathname } from 'next/navigation';
+import Link from "next/link";
+import { MarketingImage } from "@/components/marketing-image";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   Calendar,
@@ -17,29 +16,38 @@ import {
   PanelLeft,
   PanelLeftClose,
   Settings,
+  Search,
   Star,
   UserRound,
-} from 'lucide-react';
-import { usePhotographerBookingThreads } from '@/contexts/PhotographerBookingThreadsContext';
-import { PhotographerShareProfileMenu } from '@/components/photographer/photographer-share-profile-menu';
-import { countOpenBookingRequests } from '@/lib/photographer-booking-dashboard';
+} from "lucide-react";
+import { usePhotographerBookingThreads } from "@/contexts/PhotographerBookingThreadsContext";
+import { PhotographerShareProfileMenu } from "@/components/photographer/photographer-share-profile-menu";
+import { countOpenBookingRequests } from "@/lib/photographer-booking-dashboard";
 
 const nav: Array<{
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
 }> = [
-  { href: '/photographer', label: 'Home', icon: Home },
-  { href: '/photographer/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/photographer/messages', label: 'Messages', icon: Inbox },
-  { href: '/photographer/favorites', label: 'Favorites', icon: Bookmark },
-  { href: '/photographer/bookings', label: 'Bookings', icon: CalendarCheck },
-  { href: '/photographer/calendar', label: 'Calendar', icon: Calendar },
-  { href: '/photographer/notifications', label: 'Notifications', icon: Bell },
-  { href: '/photographer/earnings', label: 'Earnings', icon: CircleDollarSign },
-  { href: '/photographer/reviews', label: 'Reviews', icon: Star },
-  { href: '/photographer/profile', label: 'Photographer profile', icon: UserRound },
-  { href: '/photographer/settings', label: 'Settings', icon: Settings },
+  { href: "/photographer", label: "Home", icon: Home },
+  {
+    href: "/photographer/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+  },
+  { href: "/photographer/messages", label: "Messages", icon: Inbox },
+  { href: "/photographer/favorites", label: "Favorites", icon: Bookmark },
+  { href: "/photographer/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/photographer/calendar", label: "Calendar", icon: Calendar },
+  { href: "/photographer/notifications", label: "Notifications", icon: Bell },
+  { href: "/photographer/earnings", label: "Earnings", icon: CircleDollarSign },
+  { href: "/photographer/reviews", label: "Reviews", icon: Star },
+  {
+    href: "/photographer/profile",
+    label: "Photographer profile",
+    icon: UserRound,
+  },
+  { href: "/photographer/settings", label: "Settings", icon: Settings },
 ];
 
 export function PhotographerSidebar({
@@ -65,18 +73,18 @@ export function PhotographerSidebar({
     <>
       <div
         className={[
-          'fixed inset-0 z-40 bg-zinc-900/40 backdrop-blur-sm lg:hidden',
-          mobileOpen ? 'block' : 'hidden',
-        ].join(' ')}
+          "fixed inset-0 z-40 bg-zinc-900/40 backdrop-blur-sm lg:hidden",
+          mobileOpen ? "block" : "hidden",
+        ].join(" ")}
         aria-hidden
         onClick={onNavigate}
       />
       <aside
         className={[
-          'fixed left-0 top-0 z-50 flex h-full max-h-[100dvh] min-h-0 flex-col overflow-y-auto border-r border-zinc-200 bg-[#faf8f5] transition-[width,transform] duration-200 lg:static lg:max-h-none lg:shrink-0 lg:translate-x-0',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
-          collapsed ? 'w-[72px] lg:w-[72px]' : 'w-64',
-        ].join(' ')}
+          "fixed left-0 top-0 z-50 flex h-full max-h-[100dvh] min-h-0 flex-col overflow-y-auto border-r border-zinc-200 bg-[#faf8f5] transition-[width,transform] duration-200 lg:static lg:max-h-none lg:shrink-0 lg:translate-x-0",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          collapsed ? "w-[72px] lg:w-[72px]" : "w-64",
+        ].join(" ")}
       >
         <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zinc-200/80 px-3 lg:px-4">
           {!collapsed ? (
@@ -119,7 +127,7 @@ export function PhotographerSidebar({
             type="button"
             onClick={onToggleCollapse}
             className="hidden rounded-xl border border-zinc-300/90 bg-white p-2 text-zinc-700 shadow-sm ring-1 ring-zinc-900/5 transition hover:border-amber-900/25 hover:bg-amber-50 hover:text-amber-950 lg:inline-flex"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? (
               <PanelLeft className="h-5 w-5" />
@@ -140,14 +148,14 @@ export function PhotographerSidebar({
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           {nav.map(({ href, label, icon: Icon }) => {
             const effectiveBadge =
-              href === '/photographer/notifications'
+              href === "/photographer/notifications"
                 ? notificationsUnreadCount
-                : href === '/photographer/bookings'
+                : href === "/photographer/bookings"
                   ? openRequestsCount
                   : 0;
             const active =
-              href === '/photographer'
-                ? pathname === '/photographer'
+              href === "/photographer"
+                ? pathname === "/photographer"
                 : pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
@@ -156,28 +164,26 @@ export function PhotographerSidebar({
                 title={collapsed ? label : undefined}
                 onClick={onNavigate}
                 className={[
-                  'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? 'bg-[#e8dfd2] text-zinc-900 shadow-sm ring-1 ring-zinc-900/5'
-                    : 'text-zinc-600 hover:bg-white/80 hover:text-zinc-900',
-                  collapsed ? 'justify-center px-0' : '',
-                ].join(' ')}
+                    ? "bg-[#e8dfd2] text-zinc-900 shadow-sm ring-1 ring-zinc-900/5"
+                    : "text-zinc-600 hover:bg-white/80 hover:text-zinc-900",
+                  collapsed ? "justify-center px-0" : "",
+                ].join(" ")}
               >
                 <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
                 {!collapsed ? <span>{label}</span> : null}
                 {effectiveBadge > 0 ? (
                   <span
                     className={[
-                      'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white',
-                      href === '/photographer/notifications'
-                        ? 'bg-amber-900'
-                        : 'bg-red-600',
-                      collapsed
-                        ? 'absolute -right-0.5 -top-0.5'
-                        : 'ml-auto',
-                    ].join(' ')}
+                      "inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white",
+                      href === "/photographer/notifications"
+                        ? "bg-amber-900"
+                        : "bg-red-600",
+                      collapsed ? "absolute -right-0.5 -top-0.5" : "ml-auto",
+                    ].join(" ")}
                   >
-                    {effectiveBadge > 99 ? '99+' : effectiveBadge}
+                    {effectiveBadge > 99 ? "99+" : effectiveBadge}
                   </span>
                 ) : null}
               </Link>
@@ -188,7 +194,7 @@ export function PhotographerSidebar({
         {!collapsed ? (
           <div className="mx-3 mb-3 overflow-hidden rounded-2xl bg-zinc-900 p-3 text-white shadow-lg ring-1 ring-zinc-900/20">
             <div className="relative mb-3 aspect-[16/10] overflow-hidden rounded-xl bg-zinc-800">
-                <MarketingImage
+              <MarketingImage
                 file="fotomatic1.jpg"
                 alt=""
                 fill
