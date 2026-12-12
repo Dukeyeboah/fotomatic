@@ -60,11 +60,7 @@ export function FotoDirectorySearch({
 
 export function FotoHeaderSearch() {
   const path = usePathname();
-  return [
-    "/photographers",
-    "/photographer",
-    "/photographer/directory",
-  ].includes(path) ? (
+  return ["/photographers", "/photographer/directory"].includes(path) ? (
     <FotoDirectorySearch className="foto-desktop-search" />
   ) : null;
 }
@@ -76,7 +72,7 @@ export function FotoMobileNavigation() {
   const studio = userData?.role === "photographer";
   const items = [
     {
-      href: studio ? "/photographer" : "/photographers",
+      href: studio ? "/photographer/directory" : "/photographers",
       label: "Discover",
       icon: Compass,
       public: true,

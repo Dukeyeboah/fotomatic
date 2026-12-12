@@ -143,7 +143,7 @@ export default function PhotographerSettingsPage() {
               </dl>
             </div>
             <Link
-              href="/photographer/profile"
+              href="/photographer/profile/details"
               className="mt-4 inline-block text-sm font-semibold text-amber-900 hover:underline"
             >
               Edit profile →

@@ -12,7 +12,6 @@ import {
   Check,
   ChevronRight,
   Clock,
-  Compass,
   CreditCard,
   ImagePlus,
   LayoutDashboard,
@@ -21,7 +20,6 @@ import {
   Plus,
   Search,
   Settings,
-  ShieldCheck,
   SlidersHorizontal,
   Star,
   Users,
@@ -250,61 +248,11 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
   );
 
   return (
-    <div className={`dp-app ${admin ? "" : "sp-app"}`}>
-      {admin && (
-        <aside className="dp-sidebar">
-          <Link href="/photographers" aria-label="Fotomatic directory">
-            <FotoWordmark />
-          </Link>
-          <div className="dp-role">
-            <span>
-              {admin ? <ShieldCheck size={17} /> : <Aperture size={17} />}
-            </span>
-            <div>
-              <strong>{admin ? "Control room" : "Your studio"}</strong>
-              <small>
-                {admin ? "Admin workspace" : "Photographer workspace"}
-              </small>
-            </div>
-          </div>
-          <nav aria-label="Dashboard navigation">
-            {nav.map(([label, Icon]) => (
-              <button
-                key={label}
-                onClick={() => go(label)}
-                aria-current={section === label ? "page" : undefined}
-              >
-                <Icon size={19} strokeWidth={1.6} />
-                <span>{label}</span>
-                {(label === "Messages" || label === "Applications") && (
-                  <small>{label === "Messages" ? 2 : 4}</small>
-                )}
-              </button>
-            ))}
-          </nav>
-          <div className="dp-sidebar-bottom">
-            <Link href="/photographers">
-              <Compass size={18} /> Discover <ArrowUpRight size={14} />
-            </Link>
-            {!admin && (
-              <button onClick={() => go("Settings")}>
-                <Settings size={18} /> Settings
-              </button>
-            )}
-            <div className="dp-user">
-              <span>AM</span>
-              <div>
-                <strong>{admin ? "Admin" : profileName}</strong>
-                <small>Demo account</small>
-              </div>
-            </div>
-          </div>
-        </aside>
-      )}
+    <div className="dp-app sp-app">
       <div className="dp-body">
         <header className="dp-header">
           <div>
-            {!admin && (
+            {true && (
               <Link
                 className="sp-wordmark"
                 href="/photographers"
@@ -316,9 +264,6 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
             <span className="dp-mobile-brand">
               <Aperture size={23} />
             </span>
-            {admin && <span>Admin</span>}
-            {admin && <span className="dp-slash">/</span>}
-            {admin && <strong>{section}</strong>}
           </div>
           <div>
             <span className="dp-demo-label">
@@ -345,24 +290,29 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
             )}
           </div>
         </header>
-        {!admin && (
-          <nav className="sp-top-nav" aria-label="Studio navigation">
-            {studioNav.map(([label, Icon]) => (
+        {true && (
+          <nav
+            className="sp-top-nav"
+            aria-label={admin ? "Admin navigation" : "Studio navigation"}
+          >
+            {nav.map(([label, Icon]) => (
               <button
                 key={label}
                 onClick={() => go(label)}
                 aria-current={section === label ? "page" : undefined}
               >
                 <Icon size={16} />
-                {label === "Overview" ? "My studio" : label}
+                {label === "Overview" && !admin ? "My studio" : label}
               </button>
             ))}
-            <button
-              onClick={() => go("Edit profile")}
-              aria-current={section === "Edit profile" ? "page" : undefined}
-            >
-              <Settings size={16} /> Edit profile
-            </button>
+            {!admin && (
+              <button
+                onClick={() => go("Edit profile")}
+                aria-current={section === "Edit profile" ? "page" : undefined}
+              >
+                <Settings size={16} /> Edit profile
+              </button>
+            )}
           </nav>
         )}
         <div className="dp-preview-strip">

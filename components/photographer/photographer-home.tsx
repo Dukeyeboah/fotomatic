@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FotoPhoto } from "@/components/foto-gallery";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -55,11 +56,18 @@ export function PhotographerHome() {
     <div className="foto-workspace foto-studio-dashboard">
       <div className="foto-workspace-heading">
         <div>
-          <p className="foto-eyebrow">Your workspace</p>
-          <h1>{name === "Your studio" ? name : `${name}’s studio`}</h1>
+          <p className="foto-eyebrow">Your work. Your story.</p>
+          <h1>
+            {name === "Your studio"
+              ? "Your studio, in focus."
+              : `${name}’s studio.`}
+          </h1>
         </div>
-        <Link href="/photographer/profile" className="foto-workspace-action">
-          <Pencil size={16} /> Edit portfolio
+        <Link
+          href="/photographer/profile/edit"
+          className="foto-workspace-action"
+        >
+          <Pencil size={16} /> Edit profile
         </Link>
       </div>
       <div className="foto-metric-grid">
@@ -94,102 +102,169 @@ export function PhotographerHome() {
           viewHref="/photographer/reviews"
         />
       </div>
-      <div className="foto-workspace-shortcuts">
-        <Link href="/photographer/bookings">
-          <Clock size={18} />
-          <span>Requests</span>
-          <strong>{loading ? "…" : requests}</strong>
-          <ArrowUpRight size={16} />
-        </Link>
-        <Link href="/photographer/calendar">
-          <CalendarDays size={18} />
-          <span>Availability</span>
-          <ArrowUpRight size={16} />
-        </Link>
-        <Link href="/photographer/messages">
-          <MessageCircle size={18} />
-          <span>Messages</span>
-          <ArrowUpRight size={16} />
-        </Link>
-      </div>
-      <div className="foto-workspace-columns">
-        <section className="foto-workspace-panel">
-          <div className="foto-panel-heading">
-            <h2>Upcoming sessions</h2>
-            <Link href="/photographer/bookings">
-              View all <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          {loading ? (
-            <p className="foto-workspace-empty">Loading sessions…</p>
-          ) : sessions.length ? (
-            <div className="foto-session-list">
-              {sessions.map((t) => {
-                const badge = bookingStatusBadge(t.status);
-                return (
-                  <Link
-                    key={t.id}
-                    href={`/photographer/bookings?thread=${encodeURIComponent(t.id ?? "")}`}
-                    className="foto-session-row"
-                  >
-                    <span className="foto-session-icon">
-                      <CalendarDays size={21} />
-                    </span>
-                    <span>
-                      <strong>{t.clientName}</strong>
-                      <small>
-                        {t.eventType} · {formatThreadDateDisplay(t.eventDate)}
-                      </small>
-                    </span>
-                    <span className={`foto-session-badge ${badge.className}`}>
-                      {badge.label}
-                    </span>
-                    <ArrowUpRight size={15} />
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="foto-workspace-empty">
-              <CalendarDays size={28} />
-              <p>No upcoming sessions</p>
-              <Link href="/photographer/calendar">
-                Set your availability <ArrowUpRight size={14} />
+      <div className="live-overview-grid">
+        <div>
+          <section className="dp-feature live-feature">
+            <FotoPhoto
+              src={
+                userData?.photographer?.bannerImageUrl ||
+                userData?.photographer?.galleryImageUrls?.[0] ||
+                userData?.photographer?.profileImageUrl
+              }
+              alt="Your photography"
+            />
+            <div className="dp-feature-overlay" />
+            <div className="dp-feature-content">
+              <span>
+                {sessions.length ? "YOUR NEXT SESSION" : "YOUR NEXT CHAPTER"}
+              </span>
+              <h2>{sessions[0]?.clientName || "Make space for great work."}</h2>
+              <p>
+                {sessions[0]
+                  ? `${sessions[0].eventType} · ${formatThreadDateDisplay(sessions[0].eventDate)}`
+                  : "Your portfolio. Your people. Your studio."}
+              </p>
+              <Link
+                href={
+                  sessions[0]
+                    ? `/photographer/bookings?thread=${encodeURIComponent(sessions[0].id ?? "")}`
+                    : "/photographer/profile/edit"
+                }
+              >
+                {sessions[0] ? "View session" : "Build your portfolio"}
+                <ArrowUpRight size={16} />
               </Link>
             </div>
-          )}
-        </section>
-        <section className="foto-workspace-panel">
-          <div className="foto-panel-heading">
-            <h2>Earnings</h2>
-            <Link href="/photographer/earnings">
-              Details <ArrowUpRight size={15} />
+          </section>
+          <div className="live-session-panels">
+            <section className="foto-workspace-panel">
+              <div className="foto-panel-heading">
+                <h2>Upcoming sessions</h2>
+                <Link href="/photographer/bookings">
+                  View all <ArrowUpRight size={15} />
+                </Link>
+              </div>
+              {loading ? (
+                <p className="foto-workspace-empty">Loading sessions…</p>
+              ) : sessions.length ? (
+                <div className="foto-session-list">
+                  {sessions.map((t) => {
+                    const badge = bookingStatusBadge(t.status);
+                    return (
+                      <Link
+                        key={t.id}
+                        href={`/photographer/bookings?thread=${encodeURIComponent(t.id ?? "")}`}
+                        className="foto-session-row"
+                      >
+                        <span className="foto-session-icon">
+                          <CalendarDays size={21} />
+                        </span>
+                        <span>
+                          <strong>{t.clientName}</strong>
+                          <small>
+                            {t.eventType} ·{" "}
+                            {formatThreadDateDisplay(t.eventDate)}
+                          </small>
+                        </span>
+                        <span
+                          className={`foto-session-badge ${badge.className}`}
+                        >
+                          {badge.label}
+                        </span>
+                        <ArrowUpRight size={15} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="foto-workspace-empty">
+                  <CalendarDays size={28} />
+                  <p>No upcoming sessions</p>
+                  <Link href="/photographer/calendar">
+                    Open calendar <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              )}
+            </section>
+          </div>
+          <section className="foto-workspace-panel foto-activity-panel">
+            <div className="foto-panel-heading">
+              <h2>Recent activity</h2>
+              <Link href="/photographer/bookings">
+                Bookings <ArrowUpRight size={15} />
+              </Link>
+            </div>
+            {loading ? (
+              <p className="foto-workspace-empty">Loading activity…</p>
+            ) : activity.length ? (
+              <PhotographerActivityFeed items={activity} />
+            ) : (
+              <p className="foto-workspace-empty">You’re all caught up.</p>
+            )}
+          </section>
+        </div>
+        <div className="live-overview-right">
+          <section className="foto-workspace-panel">
+            <div className="foto-panel-heading">
+              <h2>Earnings</h2>
+              <Link href="/photographer/earnings">
+                Details <ArrowUpRight size={15} />
+              </Link>
+            </div>
+            <p className="foto-earnings-total">
+              ${earnings.toLocaleString()}
+              <span>This month</span>
+            </p>
+            <PhotographerEarningsChart
+              points={earningsChartPointsFromThreads(threads)}
+            />
+          </section>
+
+          <section className="dp-availability">
+            <div>
+              <strong>
+                {requests
+                  ? `${requests} new requests`
+                  : "You’re all caught up."}
+              </strong>
+            </div>
+            <p>Keep your next projects moving.</p>
+            <Link href="/photographer/bookings">
+              View requests <ArrowUpRight size={14} />
+            </Link>
+          </section>
+          <section className="dp-panel">
+            <div className="dp-panel-head">
+              <h2>Your portfolio</h2>
+              <Link href="/photographer/profile">
+                View <ArrowUpRight size={14} />
+              </Link>
+            </div>
+            <div className="dp-mini-portfolio">
+              {(userData?.photographer?.galleryImageUrls ?? [])
+                .slice(0, 3)
+                .map((url, i) => (
+                  <Link href="/photographer/profile" key={url}>
+                    <FotoPhoto src={url} alt={`Portfolio photo ${i + 1}`} />
+                  </Link>
+                ))}
+            </div>
+            <Link className="sp-edit-link" href="/photographer/profile/edit">
+              Edit profile <ArrowUpRight size={14} />
+            </Link>
+          </section>
+          <div className="foto-workspace-shortcuts">
+            <Link href="/photographer/calendar">
+              <CalendarDays size={18} />
+              <span>Calendar</span>
+            </Link>
+            <Link href="/photographer/messages">
+              <MessageCircle size={18} />
+              <span>Messages</span>
             </Link>
           </div>
-          <p className="foto-earnings-total">
-            ${earnings.toLocaleString()}
-            <span>This month</span>
-          </p>
-          <PhotographerEarningsChart
-            points={earningsChartPointsFromThreads(threads)}
-          />
-        </section>
-      </div>
-      <section className="foto-workspace-panel foto-activity-panel">
-        <div className="foto-panel-heading">
-          <h2>Recent activity</h2>
-          <Link href="/photographer/bookings">
-            Bookings <ArrowUpRight size={15} />
-          </Link>
         </div>
-        {loading ? (
-          <p className="foto-workspace-empty">Loading activity…</p>
-        ) : activity.length ? (
-          <PhotographerActivityFeed items={activity} />
-        ) : (
-          <p className="foto-workspace-empty">You’re all caught up.</p>
-        )}
-      </section>
+      </div>
     </div>
   );
 }

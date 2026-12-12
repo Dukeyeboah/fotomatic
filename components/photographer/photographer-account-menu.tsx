@@ -107,6 +107,7 @@ export function PhotographerAccountMenu() {
 
   if (loading || !user) return null;
 
+  const avatar = userData?.photographer?.profileImageUrl || userData?.photoURL || user.photoURL;
   const greet = firstName(userData, user.email ?? null);
   const close = () => setOpen(false);
 
@@ -120,10 +121,10 @@ export function PhotographerAccountMenu() {
         aria-haspopup="true"
         aria-label="Account menu"
       >
-        {user.photoURL ? (
+        {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={user.photoURL}
+            src={avatar}
             alt=""
             width={36}
             height={36}

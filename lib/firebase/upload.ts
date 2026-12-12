@@ -1,10 +1,10 @@
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { prepareImageForUpload } from '@/lib/prepare-image-upload';
-import { storage } from './config';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { prepareImageForUpload } from "@/lib/prepare-image-upload";
+import { storage } from "./config";
 
 function safeImageExt(file: File): string {
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-  return ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) ? ext : 'jpg';
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  return ["jpg", "jpeg", "png", "webp", "gif"].includes(ext) ? ext : "jpg";
 }
 
 async function putPreparedImage(
@@ -13,20 +13,35 @@ async function putPreparedImage(
 ): Promise<string | null> {
   try {
     const storageRef = ref(storage, path);
-    const contentType = prepared.type?.startsWith('image/')
+    const contentType = prepared.type?.startsWith("image/")
       ? prepared.type
-      : 'image/jpeg';
+      : "image/jpeg";
     await uploadBytes(storageRef, prepared, { contentType });
     return await getDownloadURL(storageRef);
   } catch (e) {
-    console.error('putPreparedImage', path, e);
+    console.error("putPreparedImage", path, e);
+    const detail = e as {
+      code?: string;
+      message?: string;
+      customData?: { serverResponse?: string };
+    };
+    const response = `${detail.message ?? ""} ${detail.customData?.serverResponse ?? ""}`;
+    if (/billing|delinquent|402/.test(response)) {
+      throw new Error(
+        "Photo storage is unavailable because Firebase billing is disabled. Your existing photos have not been changed.",
+      );
+    }
+    if (detail.code === "storage/unauthorized")
+      throw new Error(
+        "Photo upload was denied. Check that you are signed in to the correct account.",
+      );
     return null;
   }
 }
 
 export async function uploadPhotographerMedia(
   uid: string,
-  kind: 'banner' | 'profile',
+  kind: "banner" | "profile",
   file: File,
 ): Promise<string | null> {
   const prepared = await prepareImageForUpload(file);
@@ -35,7 +50,7 @@ export async function uploadPhotographerMedia(
   const url = await putPreparedImage(path, prepared);
   if (!url) {
     throw new Error(
-      'Upload failed. Check your connection and Storage rules, then try again.',
+      "Upload failed. Check your connection and Storage rules, then try again.",
     );
   }
   return url;
@@ -52,7 +67,7 @@ export async function uploadPhotographerGalleryImage(
   const url = await putPreparedImage(path, prepared);
   if (!url) {
     throw new Error(
-      'Upload failed. Check your connection and Storage rules, then try again.',
+      "Upload failed. Check your connection and Storage rules, then try again.",
     );
   }
   return url;
@@ -63,5 +78,5 @@ export async function uploadUserProfileAvatar(
   uid: string,
   file: File,
 ): Promise<string | null> {
-  return uploadPhotographerMedia(uid, 'profile', file);
+  return uploadPhotographerMedia(uid, "profile", file);
 }

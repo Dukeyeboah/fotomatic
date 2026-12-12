@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { FotoPhoto } from "@/components/foto-gallery";
 import {
   subscribeAdminEvents,
   subscribeRecentThreads,
@@ -35,6 +36,7 @@ import {
   type AdminRangeId,
 } from "@/contexts/AdminDateRangeContext";
 import {
+  ArrowUpRight,
   CalendarCheck,
   DollarSign,
   Users,
@@ -252,7 +254,7 @@ export function AdminDashboardHome() {
       <div className="foto-workspace-heading">
         <div>
           <p className="foto-eyebrow">Platform overview</p>
-          <h1>At a glance</h1>
+          <h1>At a glance.</h1>
         </div>
         <select
           value={range}
@@ -298,6 +300,48 @@ export function AdminDashboardHome() {
           icon={Users}
           tintClass="bg-amber-50/90"
         />
+      </div>
+
+      <div className="live-admin-highlights">
+        <section className="dp-feature">
+          <FotoPhoto
+            src={directory.find((p) => p.photoUrl)?.photoUrl ?? undefined}
+            alt="Photography from the community"
+          />
+          <div className="dp-feature-overlay" />
+          <div className="dp-feature-content">
+            <span>YOUR CREATIVE COMMUNITY</span>
+            <h2>
+              Fresh talent.
+              <br />
+              New perspectives.
+            </h2>
+            <p>{pendingApplications.length} applications awaiting review</p>
+            <Link href="/admin/inbox">
+              Review applications <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </section>
+        <section className="dp-panel">
+          <div className="dp-panel-head">
+            <h2>Needs your attention</h2>
+          </div>
+          <Link className="live-admin-task" href="/admin/inbox">
+            <span>Applications</span>
+            <strong>{pendingApplications.length}</strong>
+            <ArrowUpRight size={15} />
+          </Link>
+          <Link className="live-admin-task" href="/admin/bookings">
+            <span>Booking requests</span>
+            <strong>{awaitingRequests.length}</strong>
+            <ArrowUpRight size={15} />
+          </Link>
+          <Link className="live-admin-task" href="/admin/messages">
+            <span>Unread support messages</span>
+            <strong>{unreadMessages}</strong>
+            <ArrowUpRight size={15} />
+          </Link>
+        </section>
       </div>
 
       <div className="foto-workspace-tabs">

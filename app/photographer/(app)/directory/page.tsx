@@ -1,6 +1,9 @@
-import { redirect } from 'next/navigation';
-
-/** Legacy path — directory is now photographer home at `/photographer`. */
-export default function PhotographerDirectoryRedirect() {
-  redirect('/photographer');
+import { Suspense } from "react";
+import { PhotographersGridClient } from "@/components/photographers-page-client";
+export default function Page() {
+  return (
+    <Suspense fallback={<p className="dp-empty">Loading photographers…</p>}>
+      <PhotographersGridClient variant="embedded" />
+    </Suspense>
+  );
 }
