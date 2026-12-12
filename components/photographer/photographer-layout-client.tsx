@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DashboardPreview } from "@/components/dashboard-preview";
 import {
   FotoHeaderSearch,
   FotoMobileNavigation,
@@ -63,7 +64,14 @@ export function PhotographerLayoutClient({
     );
   }
 
-  if (!user) return <LandingPage photographerEntry />;
+  if (!user) {
+    if (
+      process.env.NODE_ENV === "development" &&
+      pathname === "/photographer/dashboard"
+    )
+      return <DashboardPreview role="photographer" />;
+    return <LandingPage photographerEntry />;
+  }
 
   if (!userData || userData.role !== "photographer") {
     return (

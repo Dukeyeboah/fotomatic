@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Loader2, Menu } from "lucide-react";
 
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { DashboardPreview } from "@/components/dashboard-preview";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLoginModal } from "@/contexts/LoginModalContext";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
@@ -14,6 +15,7 @@ export function AdminLayoutClient({ children }: { children: ReactNode }) {
   const { user, userData, loading } = useAuth();
   const { openLoginModal } = useLoginModal();
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -35,6 +37,8 @@ export function AdminLayoutClient({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
+    if (process.env.NODE_ENV === "development" && pathname === "/admin")
+      return <DashboardPreview role="admin" />;
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-zinc-100 px-4">
         <p className="text-center text-zinc-700">Sign in to access admin.</p>
