@@ -1394,5 +1394,305 @@ body {
   }
 }
 
-.foto-app-search input:focus-visible { outline:none; }
-@media(max-width:700px) { .foto-app-header-hidden:focus-within { transform:none; } }
+.foto-app-search input:focus-visible {
+  outline: none;
+}
+@media (max-width: 700px) {
+  .foto-app-header-hidden:focus-within {
+    transform: none;
+  }
+}
+
+/* Compact browsing controls and a single portfolio information column. */
+.foto-directory {
+  padding-top: 8px;
+}
+.foto-directory-controls {
+  gap: 12px;
+}
+.foto-directory-control-actions {
+  gap: 10px;
+}
+.foto-inline-mobile-search {
+  display: none;
+}
+.foto-checkbox-only {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 36px;
+  flex: 0 0 28px;
+  cursor: pointer;
+}
+.foto-checkbox-only input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+.foto-portfolio-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid #e0e4d9;
+  padding: 14px 0 0;
+}
+.foto-portfolio-label h2 {
+  font-size: 12px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.foto-portfolio-label h2 span {
+  font-weight: 400;
+  font-size: 10px;
+  color: #8a9182;
+}
+.foto-profile-unified {
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 40px;
+  margin-top: 14px;
+  align-items: start;
+}
+.foto-profile-unified > section {
+  min-width: 0;
+}
+.foto-profile-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e3e7dc;
+  border-radius: 10px;
+  background: #fcfcfa;
+  padding: 0 24px;
+}
+.foto-detail-section {
+  padding: 24px 0;
+}
+.foto-detail-section + .foto-detail-section {
+  border-top: 1px solid #e5e8df;
+}
+.foto-detail-section h2 {
+  color: #293124;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.foto-bio-text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #77806c;
+  white-space: pre-wrap;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.foto-detail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.foto-detail-heading > span {
+  font-size: 10px;
+  color: #8a9182;
+}
+.foto-session-pricing dl {
+  display: grid;
+  gap: 0;
+}
+.foto-session-pricing dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eff0ea;
+}
+.foto-session-pricing dl > div:last-child {
+  border-bottom: 0;
+}
+.foto-session-pricing dt {
+  font-size: 12px;
+  color: #737d69;
+}
+.foto-session-pricing dd {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2e3828;
+  font-variant-numeric: tabular-nums;
+}
+.foto-session-pricing dl p {
+  grid-column: 1/-1;
+  font-size: 11px;
+  color: #8a9182;
+  line-height: 1.7;
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+.foto-session-default {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: #737d69;
+}
+.foto-session-default strong {
+  color: #2e3828;
+  font-weight: 500;
+}
+.foto-session-book {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px 16px;
+  justify-content: space-between;
+}
+.foto-extra-details {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #737d69;
+}
+.foto-extra-details summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.foto-extra-details summary::-webkit-details-marker {
+  display: none;
+}
+.foto-extra-details summary span {
+  font-size: 17px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.foto-extra-details[open] summary span {
+  transform: rotate(45deg);
+}
+.foto-extra-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+}
+.foto-extra-details p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.foto-extra-details > p {
+  padding-top: 12px;
+}
+.foto-extra-details a {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.foto-reviews-embedded h3 {
+  font-size: 14px;
+  font-weight: 550;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: #293124;
+}
+.foto-reviews-embedded > div:first-child > div > p {
+  font-family: inherit;
+  font-size: 13px;
+  color: #858e7a;
+  margin-top: 12px;
+}
+.foto-reviews-embedded > button {
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  border-color: #e0e5d7;
+  background: transparent;
+}
+.foto-reviews-embedded ul {
+  max-height: 280px;
+  padding-top: 12px;
+}
+.foto-reviews-embedded li {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid #edf0e7;
+  padding: 12px 0;
+}
+.foto-reviews-embedded li:last-child {
+  border: 0;
+}
+.foto-reviews-embedded li span {
+  font-size: 12px;
+}
+.foto-reviews-embedded li p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #77806c;
+}
+.foto-reviews-embedded textarea {
+  border-radius: 6px;
+}
+@media (min-width: 1000px) {
+  .foto-profile-unified > section {
+    position: sticky;
+    top: 76px;
+  }
+}
+@media (max-width: 700px) {
+  .foto-directory {
+    padding-top: 4px;
+  }
+  .foto-directory-controls {
+    gap: 8px;
+  }
+  .foto-directory-controls h1 {
+    flex: 0 0 25px;
+  }
+  .foto-inline-mobile-search {
+    display: flex;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .foto-inline-mobile-search input {
+    font-size: 11px;
+  }
+  .foto-inline-mobile-search > svg {
+    width: 14px;
+    flex-shrink: 0;
+  }
+  .foto-directory-control-actions {
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+  .foto-directory-control-actions > .foto-icon-button {
+    width: 34px;
+    height: 36px;
+  }
+  .foto-checkbox-only {
+    width: 24px;
+    flex-basis: 24px;
+  }
+  .foto-directory-toolbar {
+    padding-top: 8px;
+  }
+  .foto-portfolio-label {
+    padding: 10px 20px 0;
+  }
+  .foto-profile-unified {
+    margin-top: 10px;
+  }
+  .foto-profile-details {
+    margin: 20px 16px 0;
+    padding-inline: 20px;
+  }
+  .foto-detail-section {
+    padding-block: 22px;
+  }
+}

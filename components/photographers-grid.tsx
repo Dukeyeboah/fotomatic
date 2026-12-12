@@ -189,15 +189,19 @@ export function PhotographersGrid({
           <Camera size={25} strokeWidth={1.5} aria-hidden="true" />
           <span className="sr-only">Photographers</span>
         </h1>
+        <FotoDirectorySearch className="foto-inline-mobile-search" />
         <div className="foto-directory-control-actions">
           {process.env.NODE_ENV === "development" ? (
-            <label className="foto-sample-toggle">
+            <label
+              className="foto-sample-toggle foto-checkbox-only"
+              title="Sample photos (local preview)"
+            >
               <input
                 type="checkbox"
                 checked={samplePhotos}
                 onChange={(e) => setSamplePhotos(e.target.checked)}
               />
-              <span>Sample photos</span>
+              <span className="sr-only">Sample photos</span>
             </label>
           ) : null}
           <button
@@ -221,7 +225,6 @@ export function PhotographersGrid({
       ) : null}
       {filtersOpen ? (
         <div id="directory-filters" className="foto-directory-toolbar">
-          <FotoDirectorySearch className="foto-mobile-search" />
           <label className="foto-select">
             <span>Specialty</span>
             <select

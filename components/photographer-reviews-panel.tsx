@@ -1,40 +1,40 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
-import { Star } from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import type { User } from "firebase/auth";
+import { Star } from "lucide-react";
 import {
   averageRatingFromReviews,
   fetchMyReviewForPhotographer,
   fetchReviewsForPhotographerDirectory,
   submitPhotographerReview,
   type PhotographerReview,
-} from '@/lib/firebase/photographer-reviews';
+} from "@/lib/firebase/photographer-reviews";
 
 const FIELD =
-  'w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 caret-zinc-900 outline-none focus:ring-2 focus:ring-amber-900/20';
+  "w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 caret-zinc-900 outline-none focus:ring-2 focus:ring-amber-900/20";
 
 export function StarRow({
   value,
   max = 5,
-  size = 'md',
+  size = "md",
   interactive = false,
   onPick,
 }: {
   value: number;
   max?: number;
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
   interactive?: boolean;
   onPick?: (n: number) => void;
 }) {
-  const dim = size === 'sm' ? 'h-3.5 w-3.5' : 'h-5 w-5';
+  const dim = size === "sm" ? "h-3.5 w-3.5" : "h-5 w-5";
   return (
     <div
       className={[
-        'inline-flex items-center gap-0.5',
-        interactive ? '' : 'pointer-events-none',
-      ].join(' ')}
-      role={interactive ? 'radiogroup' : undefined}
+        "inline-flex items-center gap-0.5",
+        interactive ? "" : "pointer-events-none",
+      ].join(" ")}
+      role={interactive ? "radiogroup" : undefined}
     >
       {Array.from({ length: max }, (_, i) => {
         const n = i + 1;
@@ -46,15 +46,19 @@ export function StarRow({
             disabled={!interactive}
             onClick={() => onPick?.(n)}
             className={[
-              interactive ? 'cursor-pointer rounded p-0.5 hover:bg-amber-50' : '',
-            ].join(' ')}
-            aria-label={`${n} star${n > 1 ? 's' : ''}`}
+              interactive
+                ? "cursor-pointer rounded p-0.5 hover:bg-amber-50"
+                : "",
+            ].join(" ")}
+            aria-label={`${n} star${n > 1 ? "s" : ""}`}
           >
             <Star
               className={[
                 dim,
-                on ? 'fill-amber-400 text-amber-500' : 'fill-zinc-100 text-zinc-300',
-              ].join(' ')}
+                on
+                  ? "fill-amber-400 text-amber-500"
+                  : "fill-zinc-100 text-zinc-300",
+              ].join(" ")}
               strokeWidth={1.5}
             />
           </button>
@@ -64,7 +68,7 @@ export function StarRow({
   );
 }
 
-export function PhotographerReviewsPanel({
+function ReviewsPanelContent({
   photographerDirectoryId,
   photographerDisplayName,
   viewer,
@@ -72,6 +76,7 @@ export function PhotographerReviewsPanel({
   isSelf,
   onNeedLogin,
   compact = false,
+  embedded = false,
 }: {
   photographerDirectoryId: string;
   photographerDisplayName: string;
@@ -80,10 +85,11 @@ export function PhotographerReviewsPanel({
   isSelf: boolean;
   onNeedLogin: () => void;
   compact?: boolean;
+  embedded?: boolean;
 }) {
   const [reviews, setReviews] = useState<PhotographerReview[]>([]);
   const [draftRating, setDraftRating] = useState(0);
-  const [draftComment, setDraftComment] = useState('');
+  const [draftComment, setDraftComment] = useState("");
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [loadedMine, setLoadedMine] = useState(false);
@@ -91,10 +97,7 @@ export function PhotographerReviewsPanel({
   const dir = photographerDirectoryId.trim();
 
   useEffect(() => {
-    if (!dir) {
-      setReviews([]);
-      return;
-    }
+    if (!dir) return;
     let cancelled = false;
     // One-shot fetch avoids overlapping onSnapshot with the directory-wide
     // review stats listener (Firebase "INTERNAL ASSERTION FAILED" / ca9).
@@ -107,10 +110,7 @@ export function PhotographerReviewsPanel({
   }, [dir]);
 
   useEffect(() => {
-    if (!viewer || !dir || isSelf) {
-      setLoadedMine(true);
-      return;
-    }
+    if (!viewer || !dir || isSelf) return;
     let cancelled = false;
     (async () => {
       const mine = await fetchMyReviewForPhotographer({
@@ -120,10 +120,10 @@ export function PhotographerReviewsPanel({
       if (cancelled) return;
       if (mine) {
         setDraftRating(mine.rating);
-        setDraftComment(mine.comment?.trim() ?? '');
+        setDraftComment(mine.comment?.trim() ?? "");
       } else {
         setDraftRating(0);
-        setDraftComment('');
+        setDraftComment("");
       }
       setLoadedMine(true);
     })();
@@ -142,7 +142,7 @@ export function PhotographerReviewsPanel({
   const submit = async () => {
     if (!viewer || !dir) return;
     if (draftRating < 1) {
-      setBanner('Choose a star rating first.');
+      setBanner("Choose a star rating first.");
       return;
     }
     setSaving(true);
@@ -156,15 +156,17 @@ export function PhotographerReviewsPanel({
     });
     setSaving(false);
     if (!res.ok) setBanner(res.message);
-    else setBanner('Thanks — your review was saved.');
+    else setBanner("Thanks — your review was saved.");
   };
 
   return (
     <section
       className={[
-        'rounded-2xl border border-zinc-200/90 bg-white',
-        compact ? 'p-4' : 'p-5 sm:p-6',
-      ].join(' ')}
+        embedded
+          ? "foto-reviews-embedded"
+          : "rounded-2xl border border-zinc-200/90 bg-white",
+        embedded ? "" : compact ? "p-4" : "p-5 sm:p-6",
+      ].join(" ")}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -173,12 +175,12 @@ export function PhotographerReviewsPanel({
           </h3>
           <p className="mt-1 font-serif text-lg font-medium text-zinc-900">
             {count === 0 ? (
-              'No reviews yet'
+              "No reviews yet"
             ) : (
               <>
-                {average.toFixed(1)}{' '}
+                {average.toFixed(1)}{" "}
                 <span className="text-sm font-normal text-zinc-600">
-                  ({count} rating{count === 1 ? '' : 's'})
+                  ({count} rating{count === 1 ? "" : "s"})
                 </span>
               </>
             )}
@@ -198,7 +200,7 @@ export function PhotographerReviewsPanel({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-zinc-900">
-                  {r.reviewerDisplayName?.trim() || 'Client'}
+                  {r.reviewerDisplayName?.trim() || "Client"}
                 </span>
                 <StarRow value={r.rating} size="sm" />
               </div>
@@ -208,13 +210,13 @@ export function PhotographerReviewsPanel({
             </li>
           ))}
         </ul>
-      ) : (
+      ) : !embedded ? (
         <p className="mt-3 text-sm text-zinc-600">
           {isSelf
-            ? 'When clients leave ratings, they will show up here.'
+            ? "When clients leave ratings, they will show up here."
             : `Be the first to leave feedback for ${photographerDisplayName}.`}
         </p>
-      )}
+      ) : null}
 
       {isSelf ? (
         <p className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
@@ -225,8 +227,8 @@ export function PhotographerReviewsPanel({
         <div className="mt-5 border-t border-zinc-100 pt-4">
           <p className="text-sm font-semibold text-zinc-900">Your review</p>
           <p className="mt-1 text-xs text-zinc-500">
-            Tap stars (required), optional comment, then save. You can update your
-            review anytime.
+            Tap stars (required), optional comment, then save. You can update
+            your review anytime.
           </p>
           {banner ? (
             <p className="mt-3 rounded-lg border border-amber-200/80 bg-amber-50 px-3 py-2 text-xs text-amber-950">
@@ -264,7 +266,7 @@ export function PhotographerReviewsPanel({
             onClick={() => void submit()}
             className="mt-3 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save review'}
+            {saving ? "Saving…" : "Save review"}
           </button>
         </div>
       ) : !viewer ? (
@@ -273,9 +275,21 @@ export function PhotographerReviewsPanel({
           className="mt-4 w-full rounded-xl border border-zinc-300 bg-white py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
           onClick={onNeedLogin}
         >
-          Log in to leave a review
+          {embedded ? "Write a review" : "Log in to leave a review"}
         </button>
       ) : null}
     </section>
+  );
+}
+
+// Reset the review draft when the listing or signed-in reviewer changes.
+export function PhotographerReviewsPanel(
+  props: Parameters<typeof ReviewsPanelContent>[0],
+) {
+  return (
+    <ReviewsPanelContent
+      key={`${props.photographerDirectoryId}-${props.viewer?.uid ?? "guest"}-${props.isSelf}`}
+      {...props}
+    />
   );
 }

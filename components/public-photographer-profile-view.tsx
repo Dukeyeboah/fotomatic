@@ -36,14 +36,17 @@ import {
   isPhoneShownOnPublicProfile,
 } from "@/lib/public-profile-contact";
 import { parsePhotographyFocusesFromFirestore } from "@/lib/photography-focus";
-import { formatDirectoryStartingPrice } from "@/lib/photographer-pricing";
+import {
+  formatDirectoryStartingPrice,
+  priceForPhotographyFocus,
+  notesForPhotographyFocus,
+} from "@/lib/photographer-pricing";
 import {
   FotoGallery,
   FotoPhoto,
   SAMPLE_GALLERY,
 } from "@/components/foto-gallery";
 import { PhotographerReviewsPanel } from "@/components/photographer-reviews-panel";
-import { PhotographerFocusPricingDisplay } from "@/components/photographer-focus-pricing-display";
 import { PhotographerSocialIconButtons } from "@/components/photographer-social-icon-buttons";
 import { BookingRequestModal } from "@/components/booking-request-modal";
 
@@ -78,9 +81,6 @@ export function PublicPhotographerProfileView({
   const { isSaved, toggle } = useSavedPhotographerIds();
   const [fetched, setFetched] = useState<DirectoryPhotographer | null>();
   const [fetchError, setFetchError] = useState(false);
-  const [section, setSection] = useState<
-    "work" | "about" | "pricing" | "reviews"
-  >("work");
   const [booking, setBooking] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
   useEffect(() => {
@@ -261,119 +261,144 @@ export function PublicPhotographerProfileView({
           ) : null}
         </div>
       </header>
-      <div className="foto-profile-tabs" aria-label="Portfolio sections">
-        {(["work", "about", "pricing", "reviews"] as const).map((id) => (
-          <button
-            key={id}
-            aria-pressed={section === id}
-            onClick={() => setSection(id)}
+      <div className="foto-portfolio-label">
+        <h2>
+          Portfolio{" "}
+          <span>
+            {images.length} photos{sample ? " · sample" : ""}
+          </span>
+        </h2>
+        {process.env.NODE_ENV === "development" ? (
+          <label
+            className="foto-sample-toggle foto-checkbox-only"
+            title="Sample photos (local preview)"
           >
-            {id === "work" ? "Portfolio" : id[0].toUpperCase() + id.slice(1)}
-          </button>
-        ))}
-        <span>{formatDirectoryStartingPrice(p)}</span>
+            <input
+              type="checkbox"
+              checked={samplePhotos}
+              onChange={(e) => setSamplePhotos(e.target.checked)}
+            />
+            <span className="sr-only">Sample photos</span>
+          </label>
+        ) : null}
       </div>
-      {process.env.NODE_ENV === "development" ? (
-        <label className="foto-sample-toggle foto-profile-sample">
-          <input
-            type="checkbox"
-            checked={samplePhotos}
-            onChange={(e) => setSamplePhotos(e.target.checked)}
-          />
-          Sample photos<span>· local preview</span>
-        </label>
-      ) : null}
-      {section === "work" ? (
-        <section className="foto-profile-work" aria-label="Portfolio photos">
+      <div className="foto-profile-work foto-profile-unified">
+        <section aria-label="Portfolio photos">
           <FotoGallery
             key={`${p.id}-${sample}`}
             images={images}
             name={name}
             sample={sample}
           />
-          <aside className="foto-profile-aside">
+        </section>
+        <aside
+          className="foto-profile-details"
+          aria-label="About, pricing and reviews"
+        >
+          <section className="foto-detail-section">
             <h2>Behind the lens</h2>
-            {p.bio ? (
-              <p className="foto-short-bio">{p.bio}</p>
-            ) : (
-              <p>{focuses.join(" · ") || "Photographer"}</p>
-            )}
-            <button
-              className="foto-text-button"
-              onClick={() => setSection("about")}
-            >
-              About {p.firstName} ↗
-            </button>
+            {p.bio ? <p className="foto-bio-text">{p.bio}</p> : null}
             <PhotographerSocialIconButtons
               instagram={p.instagram}
               website={p.website}
               twitter={p.twitter}
               facebook={p.facebook}
               portfolioLinks={p.portfolioLinks}
-              size="sm"
             />
-            <div className="foto-profile-rate">
-              <span>Sessions from</span>
-              <strong>
-                {formatDirectoryStartingPrice(p).replace(/^From\s/i, "")}
-              </strong>
+            {p.serviceArea ||
+            p.openToOtherAreas ||
+            p.interests ||
+            isPhoneShownOnPublicProfile(p) ||
+            isEmailShownOnPublicProfile(p) ? (
+              <details className="foto-extra-details">
+                <summary>
+                  More details <span aria-hidden="true">+</span>
+                </summary>
+                <div>
+                  {p.serviceArea ? <p>{p.serviceArea}</p> : null}
+                  {p.openToOtherAreas ? <p>Available to travel.</p> : null}
+                  {p.interests ? <p>{p.interests}</p> : null}
+                  {isPhoneShownOnPublicProfile(p) && p.phone ? (
+                    <a href={`tel:${p.phone.replace(/\s/g, "")}`}>{p.phone}</a>
+                  ) : null}
+                  {isEmailShownOnPublicProfile(p) && p.email ? (
+                    <a href={`mailto:${p.email}`}>{p.email}</a>
+                  ) : null}
+                </div>
+              </details>
+            ) : null}
+          </section>
+          <section
+            className="foto-detail-section foto-session-pricing"
+            aria-label="Session pricing"
+          >
+            <div className="foto-detail-heading">
+              <h2>Sessions</h2>
+              <span>Starting prices</span>
             </div>
-          </aside>
-        </section>
-      ) : null}
-      {section === "about" ? (
-        <section className="foto-profile-info">
-          <h2>About {p.firstName}</h2>
-          <p className="whitespace-pre-wrap">
-            {p.bio || "More about this photographer coming soon."}
-          </p>
-          {p.serviceArea ? (
-            <p>
-              <strong>Based in</strong>
-              <br />
-              {p.serviceArea}
-            </p>
-          ) : null}
-          {p.openToOtherAreas ? <p>Available to travel.</p> : null}
-          {p.interests ? <p>{p.interests}</p> : null}
-          <PhotographerSocialIconButtons
-            instagram={p.instagram}
-            website={p.website}
-            twitter={p.twitter}
-            facebook={p.facebook}
-            portfolioLinks={p.portfolioLinks}
-          />
-          {isPhoneShownOnPublicProfile(p) && p.phone ? (
-            <a href={`tel:${p.phone.replace(/\s/g, "")}`}>{p.phone}</a>
-          ) : null}
-          {isEmailShownOnPublicProfile(p) && p.email ? (
-            <a href={`mailto:${p.email}`}>{p.email}</a>
-          ) : null}
-        </section>
-      ) : null}
-      {section === "pricing" ? (
-        <section className="foto-profile-info">
-          <PhotographerFocusPricingDisplay
-            photographer={p}
-            expandAll
-            hideTitle
-          />
-        </section>
-      ) : null}
-      {section === "reviews" ? (
-        <section className="foto-profile-info">
-          <PhotographerReviewsPanel
-            photographerDirectoryId={p.id}
-            photographerDisplayName={name}
-            viewer={user}
-            viewerDisplayName={
-              userData?.displayName || userData?.username || null
-            }
-            isSelf={self}
-            onNeedLogin={() => openLoginModal({ redirectTo: pathname })}
-          />
-        </section>
-      ) : null}
+            {focuses.length ? (
+              <dl>
+                {focuses.map((focus) => {
+                  const price = priceForPhotographyFocus(p, focus);
+                  const notes = notesForPhotographyFocus(p, focus);
+                  return (
+                    <div key={focus}>
+                      <dt>{focus}</dt>
+                      <dd>
+                        {price != null
+                          ? `$${price.toLocaleString()}`
+                          : formatDirectoryStartingPrice(p).replace(
+                              /^From\s/i,
+                              "",
+                            )}
+                      </dd>
+                      {notes ? <p>{notes}</p> : null}
+                    </div>
+                  );
+                })}
+              </dl>
+            ) : (
+              <div className="foto-session-default">
+                <span>Photoshoot</span>
+                <strong>{formatDirectoryStartingPrice(p)}</strong>
+              </div>
+            )}
+            {p.pricingNotes?.trim() ? (
+              <details className="foto-extra-details">
+                <summary>
+                  Pricing details <span aria-hidden="true">+</span>
+                </summary>
+                <p>{p.pricingNotes}</p>
+              </details>
+            ) : null}
+            {!hideBookingCta && !self ? (
+              <button
+                className="foto-button foto-session-book"
+                onClick={requestBooking}
+              >
+                Book a shoot <CalendarPlus size={16} />
+              </button>
+            ) : null}
+          </section>
+          <section
+            className="foto-detail-section foto-sidebar-reviews"
+            aria-label="Client reviews"
+          >
+            <PhotographerReviewsPanel
+              photographerDirectoryId={p.id}
+              photographerDisplayName={name}
+              viewer={user}
+              viewerDisplayName={
+                userData?.displayName || userData?.username || null
+              }
+              isSelf={self}
+              onNeedLogin={() => openLoginModal({ redirectTo: pathname })}
+              compact
+              embedded
+            />
+          </section>
+        </aside>
+      </div>
       {booking && user ? (
         <BookingRequestModal
           photographer={p}
