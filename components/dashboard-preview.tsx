@@ -27,6 +27,10 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  StudioProfileEditor,
+  initialStudioProfile,
+} from "@/components/studio-profile-editor";
 import { FotoWordmark } from "@/components/foto-wordmark";
 
 const photos = [
@@ -118,6 +122,7 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
   const [decisions, setDecisions] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<string[]>([]);
+  const [studioProfile, setStudioProfile] = useState(initialStudioProfile);
   const [profileName, setProfileName] = useState("Alex Morgan");
   const [period, setPeriod] = useState("This month");
   const [selectedSession, setSelectedSession] = useState<string | null>(null);
@@ -245,64 +250,75 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
   );
 
   return (
-    <div className="dp-app">
-      <aside className="dp-sidebar">
-        <Link href="/photographers" aria-label="Fotomatic directory">
-          <FotoWordmark />
-        </Link>
-        <div className="dp-role">
-          <span>
-            {admin ? <ShieldCheck size={17} /> : <Aperture size={17} />}
-          </span>
-          <div>
-            <strong>{admin ? "Control room" : "Your studio"}</strong>
-            <small>
-              {admin ? "Admin workspace" : "Photographer workspace"}
-            </small>
-          </div>
-        </div>
-        <nav aria-label="Dashboard navigation">
-          {nav.map(([label, Icon]) => (
-            <button
-              key={label}
-              onClick={() => go(label)}
-              aria-current={section === label ? "page" : undefined}
-            >
-              <Icon size={19} strokeWidth={1.6} />
-              <span>{label}</span>
-              {(label === "Messages" || label === "Applications") && (
-                <small>{label === "Messages" ? 2 : 4}</small>
-              )}
-            </button>
-          ))}
-        </nav>
-        <div className="dp-sidebar-bottom">
-          <Link href="/photographers">
-            <Compass size={18} /> Discover <ArrowUpRight size={14} />
+    <div className={`dp-app ${admin ? "" : "sp-app"}`}>
+      {admin && (
+        <aside className="dp-sidebar">
+          <Link href="/photographers" aria-label="Fotomatic directory">
+            <FotoWordmark />
           </Link>
-          {!admin && (
-            <button onClick={() => go("Settings")}>
-              <Settings size={18} /> Settings
-            </button>
-          )}
-          <div className="dp-user">
-            <span>AM</span>
+          <div className="dp-role">
+            <span>
+              {admin ? <ShieldCheck size={17} /> : <Aperture size={17} />}
+            </span>
             <div>
-              <strong>{admin ? "Admin" : profileName}</strong>
-              <small>Demo account</small>
+              <strong>{admin ? "Control room" : "Your studio"}</strong>
+              <small>
+                {admin ? "Admin workspace" : "Photographer workspace"}
+              </small>
             </div>
           </div>
-        </div>
-      </aside>
+          <nav aria-label="Dashboard navigation">
+            {nav.map(([label, Icon]) => (
+              <button
+                key={label}
+                onClick={() => go(label)}
+                aria-current={section === label ? "page" : undefined}
+              >
+                <Icon size={19} strokeWidth={1.6} />
+                <span>{label}</span>
+                {(label === "Messages" || label === "Applications") && (
+                  <small>{label === "Messages" ? 2 : 4}</small>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="dp-sidebar-bottom">
+            <Link href="/photographers">
+              <Compass size={18} /> Discover <ArrowUpRight size={14} />
+            </Link>
+            {!admin && (
+              <button onClick={() => go("Settings")}>
+                <Settings size={18} /> Settings
+              </button>
+            )}
+            <div className="dp-user">
+              <span>AM</span>
+              <div>
+                <strong>{admin ? "Admin" : profileName}</strong>
+                <small>Demo account</small>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
       <div className="dp-body">
         <header className="dp-header">
           <div>
+            {!admin && (
+              <Link
+                className="sp-wordmark"
+                href="/photographers"
+                aria-label="Fotomatic directory"
+              >
+                <FotoWordmark />
+              </Link>
+            )}
             <span className="dp-mobile-brand">
               <Aperture size={23} />
             </span>
-            <span>{admin ? "Admin" : "Studio"}</span>
-            <span className="dp-slash">/</span>
-            <strong>{section}</strong>
+            {admin && <span>Admin</span>}
+            {admin && <span className="dp-slash">/</span>}
+            {admin && <strong>{section}</strong>}
           </div>
           <div>
             <span className="dp-demo-label">
@@ -316,9 +332,39 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
               <Bell size={19} />
               <i />
             </button>
-            <span className="dp-avatar">AM</span>
+            {admin ? (
+              <span className="dp-avatar">AM</span>
+            ) : (
+              <button
+                className="sp-avatar-button"
+                aria-label="Edit profile"
+                onClick={() => go("Edit profile")}
+              >
+                <Camera size={18} />
+              </button>
+            )}
           </div>
         </header>
+        {!admin && (
+          <nav className="sp-top-nav" aria-label="Studio navigation">
+            {studioNav.map(([label, Icon]) => (
+              <button
+                key={label}
+                onClick={() => go(label)}
+                aria-current={section === label ? "page" : undefined}
+              >
+                <Icon size={16} />
+                {label === "Overview" ? "My studio" : label}
+              </button>
+            ))}
+            <button
+              onClick={() => go("Edit profile")}
+              aria-current={section === "Edit profile" ? "page" : undefined}
+            >
+              <Settings size={16} /> Edit profile
+            </button>
+          </nav>
+        )}
         <div className="dp-preview-strip">
           <span>Sample data · explore freely</span>
           <Link href={admin ? "/preview/photographer" : "/preview/admin"}>
@@ -343,10 +389,10 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
             {section === "Overview" && (
               <button
                 className="dp-primary"
-                onClick={() => go(admin ? "Applications" : "Portfolio")}
+                onClick={() => go(admin ? "Applications" : "Edit profile")}
               >
                 {admin ? <Users size={16} /> : <Camera size={16} />}{" "}
-                {admin ? "Review applications" : "My portfolio"}
+                {admin ? "Review applications" : "Edit profile"}
                 <ArrowUpRight size={15} />
               </button>
             )}
@@ -677,12 +723,32 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
               </p>
             </section>
           )}
+          {section === "Edit profile" && !admin && (
+            <StudioProfileEditor
+              profile={studioProfile}
+              onSave={(value) => {
+                setStudioProfile(value);
+                setProfileName(value.name);
+              }}
+              onView={() => go("Portfolio")}
+            />
+          )}
           {section === "Portfolio" && (
             <>
               <div className="dp-portfolio-heading">
                 <div>
                   <h2>{profileName}</h2>
-                  <p>Portraits · Weddings · Editorial</p>
+                  <p>
+                    {studioProfile.location} ·{" "}
+                    {studioProfile.specialties.join(" · ")}
+                  </p>
+                  <p>{studioProfile.bio}</p>
+                  <button
+                    className="sp-edit-link"
+                    onClick={() => go("Edit profile")}
+                  >
+                    Edit profile <ArrowUpRight size={14} />
+                  </button>
                 </div>
                 <button
                   className="dp-primary"
@@ -835,7 +901,8 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
           aria-label="More dashboard sections"
           value={
             nav.slice(5).some(([label]) => label === section) ||
-            section === "Settings"
+            section === "Settings" ||
+            section === "Edit profile"
               ? section
               : ""
           }
@@ -847,7 +914,12 @@ export function DashboardPreview({ role }: { role: "photographer" | "admin" }) {
           {nav.slice(5).map(([label]) => (
             <option key={label}>{label}</option>
           ))}
-          {!admin && <option>Settings</option>}
+          {!admin && (
+            <>
+              <option>Edit profile</option>
+              <option>Settings</option>
+            </>
+          )}
         </select>
       </nav>
     </div>
