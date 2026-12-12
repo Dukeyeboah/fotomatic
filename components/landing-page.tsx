@@ -72,10 +72,6 @@ export function LandingPage({
       <main id="main-content">
         <section className="foto-hero foto-container">
           <div className="foto-hero-copy">
-            <p className="foto-eyebrow">
-              <span className="foto-live-dot" /> A little less searching. A lot
-              more creating.
-            </p>
             <h1>
               {photographerEntry ? (
                 <>
@@ -94,8 +90,8 @@ export function LandingPage({
             <div className="foto-hero-bottom">
               <p>
                 {photographerEntry
-                  ? "Show your work. Connect with clients. Keep every booking in one place. This is your space to grow."
-                  : "Find a photographer you love. Book your shoot. Make something worth keeping."}
+                  ? "Show your work. Get booked."
+                  : "Find your photographer. Book your shoot."}
               </p>
               <div className="foto-actions">
                 {photographerEntry ? (
@@ -190,12 +186,7 @@ export function LandingPage({
         <ScrollReveal className="foto-section foto-container" id="how-it-works">
           <div className="foto-section-heading">
             <div>
-              <p className="foto-eyebrow">Less admin. More memories.</p>
-              <h2>
-                A great shoot starts
-                <br />
-                with a simple connection.
-              </h2>
+              <h2>Find. Book. Shoot.</h2>
             </div>
             <Link href="/photographers" className="foto-text-button">
               Explore photographers <ArrowUpRight size={18} />
@@ -206,18 +197,10 @@ export function LandingPage({
               [
                 "01",
                 "Find your person.",
-                "Explore portfolios, compare styles, and find someone who sees your vision.",
+                "Browse portfolios. Find your style.",
               ],
-              [
-                "02",
-                "Make it a date.",
-                "Send a booking request. Agree on the details directly with your photographer.",
-              ],
-              [
-                "03",
-                "Be in the moment.",
-                "Show up, be yourself, and let your photographer take it from there.",
-              ],
+              ["02", "Make it a date.", "Choose a date. Send a request."],
+              ["03", "Be in the moment.", "Enjoy your shoot."],
             ].map(([n, title, copy]) => (
               <div key={n} className="foto-step">
                 <span>{n}</span>

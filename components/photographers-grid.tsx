@@ -17,16 +17,16 @@ import {
   CalendarPlus,
   ArrowUpRight,
   Bookmark,
+  Camera,
 } from "lucide-react";
 import { PhotographerPublicDetailModal } from "@/components/photographer-public-detail-modal";
 import { CannotFavoriteSelfDialog } from "@/components/cannot-favorite-self-dialog";
 import { useSavedPhotographerIds } from "@/lib/hooks/use-saved-photographer-ids";
-import { useMergedDirectoryPhotographers } from "@/lib/hooks/use-merged-directory-photographers";
+import { usePhotographersDirectoryState } from "@/lib/hooks/use-merged-directory-photographers";
 import { publicPhotographerProfilePath } from "@/lib/public-profile-url";
 import { isOwnDirectoryPhotographerListing } from "@/lib/directory-photographer-self";
 import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
 import { StarRow } from "@/components/photographer-reviews-panel";
-import { DirectoryListingPlaceholderImage } from "@/components/directory-listing-placeholder-image";
 import { formatDirectoryStartingPrice } from "@/lib/photographer-pricing";
 import {
   PHOTOGRAPHY_FOCUS_OPTIONS,
@@ -75,19 +75,35 @@ function startingPriceValue(p: DirectoryPhotographer): number {
 function DirectoryHeroImage({
   photo,
   photographerId,
+  samplePhoto,
 }: {
   photo: string | undefined;
   photographerId: string;
+  samplePhoto?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  if (samplePhoto) {
+    return (
+      <>
+        <Image
+          src={samplePhoto}
+          alt="Sample photography for layout preview"
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] text-zinc-700">
+          Sample photo
+        </span>
+      </>
+    );
+  }
   if (!photo || failed) {
     return (
-      <DirectoryListingPlaceholderImage
-        alt=""
-        fill
-        className="object-contain bg-white p-8 transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-        sizes="(max-width: 768px) 100vw, 33vw"
-      />
+      <div className="foto-photo-unavailable">
+        <Camera size={28} strokeWidth={1} aria-hidden="true" />
+        <span>{failed ? "Photo unavailable" : "No photo yet"}</span>
+      </div>
     );
   }
   if (/^https?:\/\//i.test(photo)) {
@@ -123,7 +139,8 @@ export function PhotographersGrid({
   /** `embedded`: tighter layout for dashboard shell */
   variant?: "marketing" | "embedded";
 }) {
-  const list = useMergedDirectoryPhotographers();
+  const { rows: list, loading, error } = usePhotographersDirectoryState();
+  const [samplePhotos, setSamplePhotos] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortMode>("featured");
   const [specialty, setSpecialty] = useState("");
@@ -222,17 +239,17 @@ export function PhotographersGrid({
       className={`foto-directory mx-auto w-full max-w-[1500px] px-5 pb-12 sm:px-8 lg:px-12 ${embedded ? "pt-9" : "pt-12"}`}
     >
       <div className="foto-directory-heading">
-        <div>
-          <p className="foto-eyebrow">Find your creative match</p>
-          <h1>
-            Great photos start
-            <br className="sm:hidden" /> with the right person.
-          </h1>
-          <p>Explore their work. Find your style. Book your next shoot.</p>
-        </div>
-        <span className="foto-directory-note">
-          A fresh perspective awaits. <ArrowUpRight size={20} />
-        </span>
+        <h1>Photographers</h1>
+        {process.env.NODE_ENV === "development" ? (
+          <label className="foto-sample-toggle">
+            <input
+              type="checkbox"
+              checked={samplePhotos}
+              onChange={(e) => setSamplePhotos(e.target.checked)}
+            />
+            Sample photos <span>· local preview</span>
+          </label>
+        ) : null}
       </div>
       {promoLabel ? (
         <p className="mb-5 rounded-lg bg-lime-50 px-4 py-3 text-sm text-lime-900">
@@ -244,7 +261,7 @@ export function PhotographersGrid({
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="search"
-            placeholder="Try a name, city, or style"
+            placeholder="Search name or location"
             aria-label="Search photographers"
             className="w-full rounded-lg border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-sm text-zinc-900"
             value={q}
@@ -286,8 +303,11 @@ export function PhotographersGrid({
       </div>
       <div className="foto-directory-results">
         <p role="status">
-          {filtered.length} photographer{filtered.length === 1 ? "" : "s"}
-          {specialty ? ` · ${specialty}` : ""}
+          {loading
+            ? "Loading photographers…"
+            : error
+              ? "Directory unavailable"
+              : `${filtered.length} photographer${filtered.length === 1 ? "" : "s"}${specialty ? ` · ${specialty}` : ""}`}
         </p>
         {q || specialty || sort !== "featured" ? (
           <button
@@ -299,13 +319,27 @@ export function PhotographersGrid({
           >
             Reset filters
           </button>
-        ) : (
-          <span>Find a style that feels like you.</span>
-        )}
+        ) : null}
       </div>
 
       <div className={embedded ? "mt-4" : "mt-5"}>
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div
+            className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+            aria-label="Loading photographers"
+          >
+            {[0, 1, 2].map((n) => (
+              <div
+                key={n}
+                className="aspect-[4/5] rounded-lg bg-zinc-200/50 motion-safe:animate-pulse"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <p role="alert" className="py-16 text-center text-sm text-zinc-500">
+            Couldn’t load photographers. Please refresh to try again.
+          </p>
+        ) : filtered.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-300 py-16 text-center">
             <Search className="mx-auto mb-4 text-zinc-400" />
             <h2 className="text-lg font-medium text-zinc-900">
@@ -329,7 +363,9 @@ export function PhotographersGrid({
         ) : (
           <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((p) => {
-              const photo = directoryPhotographerHeroImageUrl(p);
+              const photo =
+                p.galleryImageUrls?.find((url) => url.trim()) ||
+                directoryPhotographerHeroImageUrl(p);
               const canBook = !isOwnDirectoryPhotographerListing(
                 p,
                 viewerForSelf,
@@ -359,7 +395,7 @@ export function PhotographersGrid({
                   aria-label={`${getPhotographerName(p)} — open details`}
                   className="foto-directory-card group flex cursor-pointer flex-col"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-stone-100">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-stone-100">
                     <button
                       type="button"
                       title={
@@ -378,7 +414,16 @@ export function PhotographersGrid({
                         strokeWidth={1.75}
                       />
                     </button>
-                    <DirectoryHeroImage photo={photo} photographerId={p.id} />
+                    <DirectoryHeroImage
+                      key={photo || p.id}
+                      photo={photo}
+                      photographerId={p.id}
+                      samplePhoto={
+                        samplePhotos && process.env.NODE_ENV === "development"
+                          ? `/fotomaticImages/${["fotomatic0.jpg", "fotomatic1.jpg", "fotomatic2.jpg", "photographer1.jpeg"][list.indexOf(p) % 4]}`
+                          : undefined
+                      }
+                    />
                     {badges.length > 0 ? (
                       <div className="absolute bottom-3 left-3 z-10 flex max-w-[85%] flex-wrap gap-1.5">
                         {badges.map((b) => (

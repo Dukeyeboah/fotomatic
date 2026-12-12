@@ -769,3 +769,76 @@ body {
     transition: none;
   }
 }
+
+/* Keep the directory focused on portfolios. */
+.foto-directory-heading {
+  margin-bottom: 18px;
+}
+.foto-directory-heading h1 {
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.foto-directory-toolbar {
+  padding: 14px 0;
+}
+.foto-directory-results {
+  padding-top: 16px;
+}
+
+.foto-photo-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  background: #eeeee8;
+  color: #858b7d;
+  font-size: 11px;
+}
+.foto-sample-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #62695c;
+  font-size: 11px;
+  cursor: pointer;
+}
+.foto-sample-toggle input {
+  accent-color: #627f3b;
+}
+.foto-sample-toggle span {
+  color: #858b7d;
+}
+@media (max-width: 700px) {
+  .foto-directory-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.foto-hero {
+  padding-top: 32px;
+}
+.foto-hero h1 {
+  font-size: clamp(38px, 5.2vw, 76px);
+  margin-top: 8px;
+}
+.foto-hero-copy:after {
+  display: none;
+}
+.foto-hero-bottom {
+  margin-bottom: 28px;
+}
+@media (max-width: 700px) {
+  .foto-hero h1 {
+    font-size: clamp(36px, 9vw, 62px);
+  }
+  .foto-hero-bottom {
+    gap: 14px;
+  }
+}

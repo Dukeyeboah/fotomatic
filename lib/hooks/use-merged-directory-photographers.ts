@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
+import { useEffect, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db, isFirebaseConfigured } from "@/lib/firebase/config";
 import {
   firestoreDocToDirectory,
   type DirectoryPhotographer,
-} from '@/lib/photographers-directory';
+} from "@/lib/photographers-directory";
 
 /**
  * Live Firestore `photographers` directory. Rows with `listed: false` are omitted
@@ -17,28 +17,41 @@ import {
  * bundled JSON. Use Admin → Photographers → “Sync from JSON” to import seed rows
  * into Firestore when you want that data live.
  */
-export function useMergedDirectoryPhotographers(): DirectoryPhotographer[] {
+export function usePhotographersDirectoryState() {
   const [rows, setRows] = useState<DirectoryPhotographer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const configured = isFirebaseConfigured();
 
   useEffect(() => {
-    const col = collection(db, 'photographers');
+    if (!configured) return;
+    const col = collection(db, "photographers");
     return onSnapshot(
       col,
       (snap) => {
         const out: DirectoryPhotographer[] = [];
         for (const d of snap.docs) {
-          if (d.id.startsWith('__fotomatic_')) continue;
+          if (d.id.startsWith("__fotomatic_")) continue;
           const mapped = firestoreDocToDirectory(d.id, d.data());
           if (mapped) out.push(mapped);
         }
         setRows(out);
+        setLoading(false);
+        setError(false);
       },
       (e) => {
-        console.error('photographers directory subscription', e);
+        console.error("photographers directory subscription", e);
         setRows([]);
+        setLoading(false);
+        setError(true);
       },
     );
-  }, []);
+  }, [configured]);
 
-  return rows;
+  return { rows, loading: configured && loading, error: !configured || error };
+}
+
+/** Compatibility wrapper for views that only consume directory rows. */
+export function useMergedDirectoryPhotographers(): DirectoryPhotographer[] {
+  return usePhotographersDirectoryState().rows;
 }
