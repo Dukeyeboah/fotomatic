@@ -1,19 +1,20 @@
-'use client';
+"use client";
 
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { Bookmark } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
-import { useLoginModal } from '@/contexts/LoginModalContext';
-import { BookingRequestModal } from '@/components/booking-request-modal';
-import { DashboardPhotographerCard } from '@/components/dashboard/dashboard-photographer-card';
-import { PhotographerPublicDetailModal } from '@/components/photographer-public-detail-modal';
-import { CannotFavoriteSelfDialog } from '@/components/cannot-favorite-self-dialog';
-import { useMergedDirectoryPhotographers } from '@/lib/hooks/use-merged-directory-photographers';
-import { useSavedPhotographerIds } from '@/lib/hooks/use-saved-photographer-ids';
-import { usePhotographerDirectoryReviewStats } from '@/lib/hooks/use-directory-review-stats';
-import { isOwnDirectoryPhotographerListing } from '@/lib/directory-photographer-self';
-import type { DirectoryPhotographer } from '@/lib/photographers-directory';
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { photographerProfileHref } from "@/lib/public-profile-url";
+import { Bookmark } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
+import { BookingRequestModal } from "@/components/booking-request-modal";
+import { DashboardPhotographerCard } from "@/components/dashboard/dashboard-photographer-card";
+import { CannotFavoriteSelfDialog } from "@/components/cannot-favorite-self-dialog";
+import { useMergedDirectoryPhotographers } from "@/lib/hooks/use-merged-directory-photographers";
+import { useSavedPhotographerIds } from "@/lib/hooks/use-saved-photographer-ids";
+import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
+import { isOwnDirectoryPhotographerListing } from "@/lib/directory-photographer-self";
+import type { DirectoryPhotographer } from "@/lib/photographers-directory";
 
 export function FavoritesPhotographersView({
   browseHref,
@@ -22,13 +23,12 @@ export function FavoritesPhotographersView({
   browseHref: string;
   loginRedirectTo: string;
 }) {
+  const router = useRouter();
   const { user, userData } = useAuth();
   const { openLoginModal } = useLoginModal();
   const directory = useMergedDirectoryPhotographers();
   const { savedIds, toggle, isSaved } = useSavedPhotographerIds();
   const reviewStats = usePhotographerDirectoryReviewStats();
-  const [detailPhotographer, setDetailPhotographer] =
-    useState<DirectoryPhotographer | null>(null);
   const [bookingPhotographer, setBookingPhotographer] =
     useState<DirectoryPhotographer | null>(null);
   const [selfFavoriteOpen, setSelfFavoriteOpen] = useState(false);
@@ -97,7 +97,7 @@ export function FavoritesPhotographersView({
               photographer={p}
               saved={isSaved(p.id)}
               onToggleSave={() => tryToggleFavorite(p)}
-              onOpenDetail={() => setDetailPhotographer(p)}
+              onOpenDetail={() => router.push(photographerProfileHref(p))}
               reviewSummary={reviewStats.get(p.id)}
               showRequestBooking={
                 !isOwnDirectoryPhotographerListing(p, viewerForSelf)
@@ -113,34 +113,6 @@ export function FavoritesPhotographersView({
           ))}
         </div>
       )}
-
-      <PhotographerPublicDetailModal
-        photographer={detailPhotographer}
-        open={detailPhotographer != null}
-        onClose={() => setDetailPhotographer(null)}
-        onRequestBooking={(p) => {
-          setDetailPhotographer(null);
-          if (!user) {
-            openLoginModal({ redirectTo: loginRedirectTo });
-            return;
-          }
-          setBookingPhotographer(p);
-        }}
-        saved={detailPhotographer ? isSaved(detailPhotographer.id) : false}
-        onToggleSave={() => {
-          if (detailPhotographer) tryToggleFavorite(detailPhotographer);
-        }}
-        user={user}
-        openLoginModal={(o) => openLoginModal(o)}
-        canRequestBooking={
-          detailPhotographer
-            ? !isOwnDirectoryPhotographerListing(
-                detailPhotographer,
-                viewerForSelf,
-              )
-            : true
-        }
-      />
 
       {user && bookingPhotographer ? (
         <BookingRequestModal

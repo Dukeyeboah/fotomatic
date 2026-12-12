@@ -842,3 +842,557 @@ body {
     gap: 14px;
   }
 }
+
+/* App navigation and portfolio browsing */
+.foto-icon-button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #31382d;
+  transition: background 0.2s;
+  position: relative;
+}
+.foto-icon-button:hover {
+  background: #e9ece3;
+}
+.foto-icon-button:focus-visible,
+.foto-gallery button:focus-visible {
+  outline: 2px solid #627f3b;
+  outline-offset: 3px;
+}
+.foto-app-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f2ed;
+  border: 1px solid #e5e7df;
+  border-radius: 30px;
+  height: 40px;
+  padding: 0 14px;
+  color: #747b6d;
+}
+.foto-app-search input {
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+  outline: none;
+  color: #252c24;
+  font-size: 12px;
+}
+.foto-app-search:focus-within {
+  outline: 2px solid #627f3b;
+  outline-offset: 2px;
+}
+.foto-app-search button {
+  cursor: pointer;
+}
+.foto-desktop-search {
+  position: absolute;
+  width: min(340px, 30vw);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.foto-mobile-search,
+.foto-mobile-nav {
+  display: none;
+}
+.foto-app-header {
+  transition: transform 0.25s ease;
+}
+.foto-directory-controls {
+  align-items: center;
+  flex-direction: row;
+  margin-bottom: 0;
+}
+.foto-directory-controls h1 {
+  margin: 0;
+}
+.foto-directory-control-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.foto-filter-active {
+  background: #e5edd9;
+}
+.foto-filter-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #66843d;
+  border-radius: 50%;
+  right: 8px;
+  top: 8px;
+}
+.foto-directory-toolbar {
+  justify-content: flex-end;
+  border-top: 0;
+  margin-top: 8px;
+}
+.foto-directory-results {
+  padding-block: 10px 0;
+}
+.foto-directory-card {
+  cursor: default;
+}
+.foto-gallery {
+  position: relative;
+  min-width: 0;
+}
+.foto-gallery-track {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 8px;
+  background: #eeeee8;
+}
+.foto-gallery-track::-webkit-scrollbar {
+  display: none;
+}
+.foto-gallery-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4/5;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.foto-gallery-slide > img,
+.foto-gallery-slide > div {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.foto-gallery-counter {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #20261d90;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 24px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.foto-gallery-sample {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #fffe;
+  color: #444c3e;
+  padding: 6px 10px;
+  border-radius: 24px;
+  font-size: 10px;
+  pointer-events: none;
+}
+.foto-gallery-prev,
+.foto-gallery-next {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  top: 45%;
+  border-radius: 50%;
+  background: #fffffff0;
+  color: #252c24;
+  cursor: pointer;
+  box-shadow: 0 2px 14px #0001;
+}
+.foto-gallery-prev {
+  left: 12px;
+}
+.foto-gallery-next {
+  right: 12px;
+}
+.foto-gallery-prev:disabled,
+.foto-gallery-next:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.foto-gallery-thumbs {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-block: 14px 4px;
+}
+.foto-gallery-thumbs button {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 76px;
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0.55;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.foto-gallery-thumbs button[aria-pressed="true"] {
+  opacity: 1;
+  border-color: #627f3b;
+}
+.foto-gallery-thumbs img,
+.foto-gallery-thumbs .foto-photo-unavailable {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.foto-gallery-thumbs .foto-photo-unavailable span {
+  display: none;
+}
+.foto-gallery-compact {
+  height: 100%;
+}
+.foto-gallery-compact .foto-gallery-track {
+  height: 100%;
+}
+.foto-gallery-compact .foto-gallery-slide {
+  height: 100%;
+}
+.foto-gallery-compact .foto-gallery-counter {
+  top: auto;
+  bottom: 14px;
+}
+.foto-gallery-compact .foto-gallery-prev,
+.foto-gallery-compact .foto-gallery-next {
+  top: calc(50% - 17px);
+}
+.foto-gallery-compact .foto-gallery-track {
+  cursor: pointer;
+}
+.foto-directory-card .foto-gallery img,
+.foto-directory-card:hover .foto-gallery img {
+  transform: none;
+}
+.foto-profile {
+  width: min(1120px, 100% - 64px);
+  margin-inline: auto;
+  padding-bottom: 32px;
+}
+.foto-profile-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 18px;
+}
+.foto-profile-handle {
+  font-size: 12px;
+  font-weight: 500;
+  color: #737a6d;
+}
+.foto-profile-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.foto-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 0 30px;
+}
+.foto-profile-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #eceee6;
+}
+.foto-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.foto-profile-avatar .foto-photo-unavailable span {
+  display: none;
+}
+.foto-profile-name {
+  min-width: 0;
+}
+.foto-profile-name h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+.foto-profile-name p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #777e70;
+  font-size: 12px;
+  margin-top: 9px;
+}
+.foto-profile-specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: #6c775e;
+}
+.foto-profile-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  align-items: center;
+  flex-shrink: 0;
+}
+.foto-profile-actions .foto-button {
+  gap: 10px;
+  padding: 13px 20px;
+}
+.foto-save-button {
+  border: 1px solid #dfe3d8;
+}
+.foto-profile-tabs {
+  display: flex;
+  align-items: center;
+  border-block: 1px solid #e0e4d9;
+  gap: 30px;
+}
+.foto-profile-tabs button {
+  padding: 17px 0;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  color: #7b8273;
+  cursor: pointer;
+}
+.foto-profile-tabs button[aria-pressed="true"] {
+  color: #252c24;
+  border-color: #627f3b;
+  font-weight: 600;
+}
+.foto-profile-tabs > span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #657257;
+}
+.foto-profile-sample {
+  margin: 16px 0;
+}
+.foto-profile-work {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(200px, 1fr);
+  gap: 48px;
+  margin-top: 24px;
+}
+.foto-profile-work .foto-gallery-slide {
+  aspect-ratio: 4/4.3;
+}
+.foto-profile-work .foto-gallery-slide img {
+  object-fit: contain;
+  background: #e9eae4;
+}
+.foto-profile-aside {
+  align-self: start;
+  position: sticky;
+  top: 100px;
+  padding-block: 10px;
+}
+.foto-profile-aside h2 {
+  font-size: 15px;
+  font-weight: 500;
+}
+.foto-profile-aside p {
+  color: #747d6b;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+.foto-short-bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.foto-profile-rate {
+  border-top: 1px solid #dfe4d7;
+  margin-top: 28px;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #747d6b;
+}
+.foto-profile-rate strong {
+  color: #252c24;
+  font-weight: 500;
+}
+.foto-profile-info {
+  max-width: 760px;
+  padding: 32px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #65705b;
+}
+.foto-profile-info h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  color: #252c24;
+}
+.foto-profile-info a {
+  width: fit-content;
+}
+.foto-profile-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: #747d6b;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .foto-desktop-search {
+    display: none;
+  }
+  .foto-mobile-search {
+    display: flex;
+    flex: 1 0 100%;
+  }
+  .foto-app-header-hidden {
+    transform: translateY(-100%);
+  }
+  .foto-mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 45;
+    justify-content: space-around;
+    gap: 8px;
+    background: #fcfcf9f5;
+    backdrop-filter: blur(16px);
+    border-top: 1px solid #e4e7de;
+    padding: 10px 8px max(10px, env(safe-area-inset-bottom));
+  }
+  .foto-mobile-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    color: #949a8d;
+    padding: 3px;
+    font-size: 9px;
+  }
+  .foto-mobile-nav a[aria-current="page"] {
+    color: #324827;
+  }
+  .foto-studio > footer {
+    padding-bottom: 80px;
+  }
+  .foto-studio-nav {
+    display: none;
+  }
+  .foto-directory {
+    padding-top: 14px;
+  }
+  .foto-directory-controls {
+    flex-direction: row;
+    align-items: center;
+  }
+  .foto-directory-control-actions {
+    gap: 12px;
+  }
+  .foto-directory-toolbar {
+    margin-top: 0;
+  }
+  .foto-gallery-prev,
+  .foto-gallery-next {
+    width: 29px;
+    height: 29px;
+  }
+  .foto-profile {
+    width: 100%;
+  }
+  .foto-profile-toolbar {
+    padding: 10px 16px;
+  }
+  .foto-profile-identity {
+    padding: 12px 20px 20px;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .foto-profile-avatar {
+    width: 64px;
+    height: 64px;
+  }
+  .foto-profile-name {
+    flex: 1;
+  }
+  .foto-profile-name h1 {
+    font-size: 24px;
+  }
+  .foto-profile-name p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .foto-profile-specialties {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .foto-profile-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .foto-profile-actions .foto-button {
+    flex: 1;
+  }
+  .foto-profile-tabs {
+    gap: 24px;
+    padding-inline: 20px;
+  }
+  .foto-profile-tabs button {
+    font-size: 12px;
+    padding-block: 14px;
+  }
+  .foto-profile-tabs > span {
+    font-size: 10px;
+  }
+  .foto-profile-sample {
+    margin: 12px 20px;
+  }
+  .foto-profile-work {
+    display: block;
+    margin-top: 12px;
+  }
+  .foto-profile-work .foto-gallery-slide {
+    aspect-ratio: 4/5;
+  }
+  .foto-profile-work .foto-gallery-track {
+    border-radius: 0;
+  }
+  .foto-gallery-thumbs {
+    padding-inline: 16px;
+  }
+  .foto-profile-aside {
+    display: none;
+  }
+  .foto-profile-info {
+    padding: 24px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-app-header {
+    transition: none;
+  }
+}
+
+.foto-app-search input:focus-visible { outline:none; }
+@media(max-width:700px) { .foto-app-header-hidden:focus-within { transform:none; } }

@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import {
+  FotoHeaderSearch,
+  FotoMobileNavigation,
+  useMobileHeaderVisible,
+} from "@/components/foto-app-navigation";
 import { type ReactNode, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
@@ -20,6 +25,7 @@ export function PhotographerLayoutClient({
 }) {
   const { user, userData, loading } = useAuth();
   const router = useRouter();
+  const headerVisible = useMobileHeaderVisible();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -70,7 +76,9 @@ export function PhotographerLayoutClient({
   return (
     <PhotographerBookingThreadsProvider>
       <div className="foto-studio flex min-h-[100dvh] flex-col bg-[#f9f9f6]">
-        <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 pt-[max(0px,env(safe-area-inset-top))] backdrop-blur">
+        <header
+          className={`foto-app-header sticky top-0 z-30 border-b border-zinc-200/80 bg-white/95 pt-[max(0px,env(safe-area-inset-top))] backdrop-blur ${headerVisible ? "" : "foto-app-header-hidden"}`}
+        >
           <div className="mx-auto flex h-14 w-full max-w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <Link
               href="/photographer"
@@ -79,6 +87,7 @@ export function PhotographerLayoutClient({
             >
               <FotoWordmark />
             </Link>
+            <FotoHeaderSearch />
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <NotificationBell />
               <PhotographerAccountMenu />
@@ -107,6 +116,7 @@ export function PhotographerLayoutClient({
         <main className="flex w-full min-w-0 flex-1 flex-col pb-24">
           {children}
         </main>
+        <FotoMobileNavigation />
 
         <footer className="mt-auto border-t border-zinc-200/70 bg-[#f9f9f6]">
           <div className="mx-auto flex w-full flex-col items-center gap-3 px-4 py-4 sm:px-6 lg:px-8">

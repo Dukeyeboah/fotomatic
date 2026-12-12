@@ -1,8 +1,14 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useFotoBrowse,
+  type DirectorySort,
+} from "@/contexts/FotoBrowseContext";
+import { FotoDirectorySearch } from "@/components/foto-app-navigation";
+import { FotoGallery, SAMPLE_GALLERY } from "@/components/foto-gallery";
 import { BookingRequestModal } from "@/components/booking-request-modal";
 import {
   type DirectoryPhotographer,
@@ -13,17 +19,16 @@ import { useLoginModal } from "@/contexts/LoginModalContext";
 import {
   MapPin,
   Search,
-  Eye,
   CalendarPlus,
   ArrowUpRight,
   Bookmark,
   Camera,
+  SlidersHorizontal,
 } from "lucide-react";
-import { PhotographerPublicDetailModal } from "@/components/photographer-public-detail-modal";
 import { CannotFavoriteSelfDialog } from "@/components/cannot-favorite-self-dialog";
 import { useSavedPhotographerIds } from "@/lib/hooks/use-saved-photographer-ids";
 import { usePhotographersDirectoryState } from "@/lib/hooks/use-merged-directory-photographers";
-import { publicPhotographerProfilePath } from "@/lib/public-profile-url";
+import { photographerProfileHref } from "@/lib/public-profile-url";
 import { isOwnDirectoryPhotographerListing } from "@/lib/directory-photographer-self";
 import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
 import { StarRow } from "@/components/photographer-reviews-panel";
@@ -32,14 +37,6 @@ import {
   PHOTOGRAPHY_FOCUS_OPTIONS,
   parsePhotographyFocusesFromFirestore,
 } from "@/lib/photography-focus";
-
-type SortMode =
-  | "featured"
-  | "rating"
-  | "name-asc"
-  | "name-desc"
-  | "price-asc"
-  | "price-desc";
 
 function getPhotographerName(p: DirectoryPhotographer): string {
   if (p.lastName) return `${p.firstName} ${p.lastName}`.trim();
@@ -72,64 +69,6 @@ function startingPriceValue(p: DirectoryPhotographer): number {
   return Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
 }
 
-function DirectoryHeroImage({
-  photo,
-  photographerId,
-  samplePhoto,
-}: {
-  photo: string | undefined;
-  photographerId: string;
-  samplePhoto?: string;
-}) {
-  const [failed, setFailed] = useState(false);
-  if (samplePhoto) {
-    return (
-      <>
-        <Image
-          src={samplePhoto}
-          alt="Sample photography for layout preview"
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
-        />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] text-zinc-700">
-          Sample photo
-        </span>
-      </>
-    );
-  }
-  if (!photo || failed) {
-    return (
-      <div className="foto-photo-unavailable">
-        <Camera size={28} strokeWidth={1} aria-hidden="true" />
-        <span>{failed ? "Photo unavailable" : "No photo yet"}</span>
-      </div>
-    );
-  }
-  if (/^https?:\/\//i.test(photo)) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- remote photographer URLs
-      <img
-        key={`${photographerId}-${photo}`}
-        src={photo}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        onError={() => setFailed(true)}
-      />
-    );
-  }
-  return (
-    <Image
-      src={photo.startsWith("/") ? photo : `/${photo}`}
-      alt=""
-      fill
-      className="object-cover"
-      sizes="(max-width: 768px) 100vw, 33vw"
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
 export function PhotographersGrid({
   promoLabel,
   variant = "marketing",
@@ -140,15 +79,22 @@ export function PhotographersGrid({
   variant?: "marketing" | "embedded";
 }) {
   const { rows: list, loading, error } = usePhotographersDirectoryState();
-  const [samplePhotos, setSamplePhotos] = useState(false);
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<SortMode>("featured");
-  const [specialty, setSpecialty] = useState("");
+  const {
+    query: q,
+    setQuery: setQ,
+    samplePhotos,
+    setSamplePhotos,
+    sort,
+    setSort,
+    specialty,
+    setSpecialty,
+    filtersOpen,
+    setFiltersOpen,
+  } = useFotoBrowse();
   const [bookingPhotographer, setBookingPhotographer] =
     useState<DirectoryPhotographer | null>(null);
-  const [detailPhotographer, setDetailPhotographer] =
-    useState<DirectoryPhotographer | null>(null);
   const [selfFavoriteOpen, setSelfFavoriteOpen] = useState(false);
+  const router = useRouter();
   const { user, userData } = useAuth();
   const { openLoginModal } = useLoginModal();
   const { toggle, isSaved } = useSavedPhotographerIds();
@@ -238,69 +184,78 @@ export function PhotographersGrid({
     <div
       className={`foto-directory mx-auto w-full max-w-[1500px] px-5 pb-12 sm:px-8 lg:px-12 ${embedded ? "pt-9" : "pt-12"}`}
     >
-      <div className="foto-directory-heading">
-        <h1>Photographers</h1>
-        {process.env.NODE_ENV === "development" ? (
-          <label className="foto-sample-toggle">
-            <input
-              type="checkbox"
-              checked={samplePhotos}
-              onChange={(e) => setSamplePhotos(e.target.checked)}
-            />
-            Sample photos <span>· local preview</span>
-          </label>
-        ) : null}
+      <div className="foto-directory-heading foto-directory-controls">
+        <h1 title="Photographers">
+          <Camera size={25} strokeWidth={1.5} aria-hidden="true" />
+          <span className="sr-only">Photographers</span>
+        </h1>
+        <div className="foto-directory-control-actions">
+          {process.env.NODE_ENV === "development" ? (
+            <label className="foto-sample-toggle">
+              <input
+                type="checkbox"
+                checked={samplePhotos}
+                onChange={(e) => setSamplePhotos(e.target.checked)}
+              />
+              <span>Sample photos</span>
+            </label>
+          ) : null}
+          <button
+            className={`foto-icon-button ${filtersOpen ? "foto-filter-active" : ""}`}
+            aria-label="Filter photographers"
+            aria-expanded={filtersOpen}
+            aria-controls="directory-filters"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <SlidersHorizontal size={20} />
+            {specialty || sort !== "featured" || q ? (
+              <span className="foto-filter-dot" />
+            ) : null}
+          </button>
+        </div>
       </div>
       {promoLabel ? (
         <p className="mb-5 rounded-lg bg-lime-50 px-4 py-3 text-sm text-lime-900">
           {promoLabel}
         </p>
       ) : null}
-      <div className="foto-directory-toolbar">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-          <input
-            type="search"
-            placeholder="Search name or location"
-            aria-label="Search photographers"
-            className="w-full rounded-lg border border-zinc-200 bg-white py-3.5 pl-11 pr-4 text-sm text-zinc-900"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+      {filtersOpen ? (
+        <div id="directory-filters" className="foto-directory-toolbar">
+          <FotoDirectorySearch className="foto-mobile-search" />
+          <label className="foto-select">
+            <span>Specialty</span>
+            <select
+              aria-label="Filter by specialty"
+              value={specialty}
+              onChange={(e) => setSpecialty(e.target.value)}
+            >
+              <option value="">All specialties</option>
+              {PHOTOGRAPHY_FOCUS_OPTIONS.filter((o) => o !== "Other").map(
+                (opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <label className="foto-select">
+            <span>Sort by</span>
+            <select
+              aria-label="Sort photographers"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as DirectorySort)}
+            >
+              <option value="featured">Featured</option>
+              <option value="rating">Top rated</option>
+              <option value="name-asc">Name: A–Z</option>
+              <option value="name-desc">Name: Z–A</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </label>
         </div>
-        <label className="foto-select">
-          <span>Specialty</span>
-          <select
-            aria-label="Filter by specialty"
-            value={specialty}
-            onChange={(e) => setSpecialty(e.target.value)}
-          >
-            <option value="">All specialties</option>
-            {PHOTOGRAPHY_FOCUS_OPTIONS.filter((o) => o !== "Other").map(
-              (opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <label className="foto-select">
-          <span>Sort by</span>
-          <select
-            aria-label="Sort photographers"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortMode)}
-          >
-            <option value="featured">Featured</option>
-            <option value="rating">Top rated</option>
-            <option value="name-asc">Name: A–Z</option>
-            <option value="name-desc">Name: Z–A</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </select>
-        </label>
-      </div>
+      ) : null}
       <div className="foto-directory-results">
         <p role="status">
           {loading
@@ -377,22 +332,6 @@ export function PhotographersGrid({
               return (
                 <article
                   key={p.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    const t = e.target as HTMLElement;
-                    if (t.closest("button, a")) return;
-                    setDetailPhotographer(p);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      const t = e.target as HTMLElement;
-                      if (t.closest("button, a")) return;
-                      e.preventDefault();
-                      setDetailPhotographer(p);
-                    }
-                  }}
-                  aria-label={`${getPhotographerName(p)} — open details`}
                   className="foto-directory-card group flex cursor-pointer flex-col"
                 >
                   <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-stone-100">
@@ -414,15 +353,26 @@ export function PhotographersGrid({
                         strokeWidth={1.75}
                       />
                     </button>
-                    <DirectoryHeroImage
-                      key={photo || p.id}
-                      photo={photo}
-                      photographerId={p.id}
-                      samplePhoto={
+                    <FotoGallery
+                      key={`${p.id}-${samplePhotos}`}
+                      images={
                         samplePhotos && process.env.NODE_ENV === "development"
-                          ? `/fotomaticImages/${["fotomatic0.jpg", "fotomatic1.jpg", "fotomatic2.jpg", "photographer1.jpeg"][list.indexOf(p) % 4]}`
-                          : undefined
+                          ? [
+                              ...SAMPLE_GALLERY.slice(list.indexOf(p) % 4),
+                              ...SAMPLE_GALLERY.slice(0, list.indexOf(p) % 4),
+                            ]
+                          : p.galleryImageUrls?.length
+                            ? p.galleryImageUrls
+                            : photo
+                              ? [photo]
+                              : []
                       }
+                      name={getPhotographerName(p)}
+                      compact
+                      sample={
+                        samplePhotos && process.env.NODE_ENV === "development"
+                      }
+                      onOpen={() => router.push(photographerProfileHref(p))}
                     />
                     {badges.length > 0 ? (
                       <div className="absolute bottom-3 left-3 z-10 flex max-w-[85%] flex-wrap gap-1.5">
@@ -441,7 +391,9 @@ export function PhotographersGrid({
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <h2 className="text-lg font-medium tracking-tight text-zinc-900">
-                          {getPhotographerName(p)}
+                          <Link href={photographerProfileHref(p)}>
+                            {getPhotographerName(p)}
+                          </Link>
                         </h2>
                         <span className="shrink-0 rounded-full border border-zinc-200/80 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800">
                           {formatStartingRate(p)}
@@ -471,22 +423,12 @@ export function PhotographersGrid({
                     >
                       <button
                         type="button"
-                        onClick={() => setDetailPhotographer(p)}
+                        onClick={() => router.push(photographerProfileHref(p))}
                         className="text-xs font-medium text-zinc-600 hover:text-zinc-950"
                       >
                         View portfolio <span aria-hidden="true">↗</span>
                       </button>
                       <div className="flex shrink-0 items-center gap-1">
-                        {p.profileSlug ? (
-                          <Link
-                            href={publicPhotographerProfilePath(p.profileSlug)}
-                            title="View profile"
-                            aria-label={`View ${getPhotographerName(p)} profile`}
-                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900"
-                          >
-                            <Eye className="h-4 w-4" strokeWidth={1.75} />
-                          </Link>
-                        ) : null}
                         {canBook ? (
                           <button
                             type="button"
@@ -511,30 +453,6 @@ export function PhotographersGrid({
           </div>
         )}
       </div>
-
-      <PhotographerPublicDetailModal
-        photographer={detailPhotographer}
-        open={detailPhotographer != null}
-        onClose={() => setDetailPhotographer(null)}
-        onRequestBooking={(p) => {
-          setDetailPhotographer(null);
-          openBooking(p);
-        }}
-        saved={detailPhotographer ? isSaved(detailPhotographer.id) : false}
-        onToggleSave={() => {
-          if (detailPhotographer) tryToggleFavorite(detailPhotographer);
-        }}
-        user={user}
-        openLoginModal={() => openLoginModal()}
-        canRequestBooking={
-          detailPhotographer
-            ? !isOwnDirectoryPhotographerListing(
-                detailPhotographer,
-                viewerForSelf,
-              )
-            : true
-        }
-      />
 
       <CannotFavoriteSelfDialog
         open={selfFavoriteOpen}

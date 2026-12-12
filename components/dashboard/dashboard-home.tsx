@@ -1,29 +1,30 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useAuth } from '@/contexts/AuthContext';
-import { useLoginModal } from '@/contexts/LoginModalContext';
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { photographerProfileHref } from "@/lib/public-profile-url";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLoginModal } from "@/contexts/LoginModalContext";
 import {
   subscribeNotifications,
   subscribeThreadsForClient,
   type AppNotification,
   type BookingThread,
-} from '@/lib/firebase/booking-threads';
-import { computeClientBookingStats } from '@/lib/client-booking-stats';
-import { useMergedDirectoryPhotographers } from '@/lib/hooks/use-merged-directory-photographers';
-import { useSavedPhotographerIds } from '@/lib/hooks/use-saved-photographer-ids';
-import { BookingRequestModal } from '@/components/booking-request-modal';
-import { PhotographerPublicDetailModal } from '@/components/photographer-public-detail-modal';
-import { StatCard } from '@/components/dashboard/stat-card';
-import { DashboardBookingCard } from '@/components/dashboard/booking-card';
-import { UpdateItem } from '@/components/dashboard/update-item';
-import { DashboardPhotographerCard } from '@/components/dashboard/dashboard-photographer-card';
-import { InfoStrip } from '@/components/dashboard/info-strip';
-import { useDashboardApplyAsPhotographer } from '@/components/dashboard/dashboard-apply-photographer-context';
-import { isOwnDirectoryPhotographerListing } from '@/lib/directory-photographer-self';
-import { usePhotographerDirectoryReviewStats } from '@/lib/hooks/use-directory-review-stats';
-import { MarketingImage } from '@/components/marketing-image';
+} from "@/lib/firebase/booking-threads";
+import { computeClientBookingStats } from "@/lib/client-booking-stats";
+import { useMergedDirectoryPhotographers } from "@/lib/hooks/use-merged-directory-photographers";
+import { useSavedPhotographerIds } from "@/lib/hooks/use-saved-photographer-ids";
+import { BookingRequestModal } from "@/components/booking-request-modal";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { DashboardBookingCard } from "@/components/dashboard/booking-card";
+import { UpdateItem } from "@/components/dashboard/update-item";
+import { DashboardPhotographerCard } from "@/components/dashboard/dashboard-photographer-card";
+import { InfoStrip } from "@/components/dashboard/info-strip";
+import { useDashboardApplyAsPhotographer } from "@/components/dashboard/dashboard-apply-photographer-context";
+import { isOwnDirectoryPhotographerListing } from "@/lib/directory-photographer-self";
+import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
+import { MarketingImage } from "@/components/marketing-image";
 import {
   CalendarClock,
   CheckCircle2,
@@ -32,63 +33,61 @@ import {
   Headphones,
   Lock,
   Shield,
-} from 'lucide-react';
+} from "lucide-react";
 
-type HomeTab = 'quick' | 'bookings' | 'updates';
+type HomeTab = "quick" | "bookings" | "updates";
 
 function firestoreMs(value: unknown): number {
   if (
     value &&
-    typeof value === 'object' &&
-    'toMillis' in value &&
-    typeof (value as { toMillis: unknown }).toMillis === 'function'
+    typeof value === "object" &&
+    "toMillis" in value &&
+    typeof (value as { toMillis: unknown }).toMillis === "function"
   ) {
     return (value as { toMillis: () => number }).toMillis();
   }
   if (
     value &&
-    typeof value === 'object' &&
-    'seconds' in value &&
-    typeof (value as { seconds: unknown }).seconds === 'number'
+    typeof value === "object" &&
+    "seconds" in value &&
+    typeof (value as { seconds: unknown }).seconds === "number"
   ) {
     return (value as { seconds: number }).seconds * 1000;
   }
   return 0;
 }
 
-function notificationDotClass(type: AppNotification['type']): string {
+function notificationDotClass(type: AppNotification["type"]): string {
   switch (type) {
-    case 'booking_accepted':
-      return 'bg-emerald-500';
-    case 'booking_declined':
-      return 'bg-zinc-400';
-    case 'booking_suggested':
-      return 'bg-amber-500';
-    case 'new_message':
-      return 'bg-sky-500';
+    case "booking_accepted":
+      return "bg-emerald-500";
+    case "booking_declined":
+      return "bg-zinc-400";
+    case "booking_suggested":
+      return "bg-amber-500";
+    case "new_message":
+      return "bg-sky-500";
     default:
-      return 'bg-amber-700';
+      return "bg-amber-700";
   }
 }
 
 const TABS: ReadonlyArray<{ id: HomeTab; label: string }> = [
-  { id: 'quick', label: 'Quick view' },
-  { id: 'bookings', label: 'Bookings' },
-  { id: 'updates', label: 'Updates' },
+  { id: "quick", label: "Quick view" },
+  { id: "bookings", label: "Bookings" },
+  { id: "updates", label: "Updates" },
 ];
 
 export function DashboardHome() {
+  const router = useRouter();
   const { user, userData } = useAuth();
   const { openLoginModal } = useLoginModal();
   const openApplyAsPhotographer = useDashboardApplyAsPhotographer();
   const [threads, setThreads] = useState<BookingThread[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [homeTab, setHomeTab] = useState<HomeTab>('quick');
+  const [homeTab, setHomeTab] = useState<HomeTab>("quick");
   const directory = useMergedDirectoryPhotographers();
   const [bookingPhotographer, setBookingPhotographer] = useState<
-    (typeof directory)[number] | null
-  >(null);
-  const [detailPhotographer, setDetailPhotographer] = useState<
     (typeof directory)[number] | null
   >(null);
   const { toggle, isSaved } = useSavedPhotographerIds();
@@ -96,7 +95,7 @@ export function DashboardHome() {
 
   const suggested = useMemo(() => {
     let list = directory;
-    if (user && userData?.role === 'photographer') {
+    if (user && userData?.role === "photographer") {
       list = list.filter(
         (p) =>
           !isOwnDirectoryPhotographerListing(p, {
@@ -159,7 +158,7 @@ export function DashboardHome() {
                 photographer={p}
                 saved={isSaved(p.id)}
                 onToggleSave={() => toggle(p.id)}
-                onOpenDetail={() => setDetailPhotographer(p)}
+                onOpenDetail={() => router.push(photographerProfileHref(p))}
                 reviewSummary={reviewStats.get(p.id)}
                 showRequestBooking={
                   !isOwnDirectoryPhotographerListing(p, {
@@ -170,7 +169,7 @@ export function DashboardHome() {
                 }
                 onRequestBooking={() => {
                   if (!user) {
-                    openLoginModal({ redirectTo: '/photographers' });
+                    openLoginModal({ redirectTo: "/photographers" });
                     return;
                   }
                   setBookingPhotographer(p);
@@ -191,8 +190,8 @@ export function DashboardHome() {
               onClick={() => setHomeTab(tab.id)}
               className={`relative -mb-px cursor-pointer px-3 py-2.5 text-sm transition-colors sm:px-4 ${
                 active
-                  ? 'font-medium text-zinc-900'
-                  : 'text-zinc-500 hover:text-zinc-800'
+                  ? "font-medium text-zinc-900"
+                  : "text-zinc-500 hover:text-zinc-800"
               }`}
             >
               {tab.label}
@@ -205,7 +204,7 @@ export function DashboardHome() {
       </div>
 
       <div className="mt-6">
-        {homeTab === 'quick' ? (
+        {homeTab === "quick" ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Pending Responses"
@@ -238,7 +237,7 @@ export function DashboardHome() {
           </div>
         ) : null}
 
-        {homeTab === 'bookings' ? (
+        {homeTab === "bookings" ? (
           <section>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="font-serif text-xl font-medium text-zinc-900">
@@ -254,7 +253,7 @@ export function DashboardHome() {
             <div className="mt-4 space-y-3">
               {bookingPreview.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center text-sm text-zinc-600">
-                  No bookings yet.{' '}
+                  No bookings yet.{" "}
                   <Link
                     href="/photographers"
                     className="font-medium text-amber-900 underline-offset-4 hover:underline"
@@ -275,7 +274,7 @@ export function DashboardHome() {
           </section>
         ) : null}
 
-        {homeTab === 'updates' ? (
+        {homeTab === "updates" ? (
           <section>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="font-serif text-xl font-medium text-zinc-900">
@@ -318,7 +317,7 @@ export function DashboardHome() {
         ) : null}
       </div>
 
-      {userData?.role !== 'photographer' ? (
+      {userData?.role !== "photographer" ? (
         <section className="mt-10 overflow-hidden rounded-2xl border border-zinc-200/90 bg-[#faf8f5] shadow-sm ring-1 ring-zinc-900/5 sm:mt-12">
           <div className="flex flex-col sm:flex-row sm:items-stretch">
             <div className="relative hidden w-36 shrink-0 overflow-hidden sm:block lg:w-44">
@@ -340,8 +339,8 @@ export function DashboardHome() {
                   Want to be a Fotomatic photographer?
                 </h2>
                 <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-zinc-600">
-                  Apply once from your dashboard. After approval you get a public
-                  profile, booking requests, and tools to manage clients.
+                  Apply once from your dashboard. After approval you get a
+                  public profile, booking requests, and tools to manage clients.
                 </p>
               </div>
               <button
@@ -367,58 +366,29 @@ export function DashboardHome() {
       ) : null}
 
       <div className="mt-6 sm:mt-8">
-      <InfoStrip
-        items={[
-          {
-            icon: Shield,
-            title: 'Trusted Professionals',
-            description:
-              'Vetted photographers focused on reliability and beautiful results.',
-          },
-          {
-            icon: Lock,
-            title: 'Secure Payments',
-            description:
-              'Payments and confirmations are being wired for a safe checkout flow.',
-          },
-          {
-            icon: Headphones,
-            title: 'Support You Can Count On',
-            description:
-              'Reach our team anytime—visit Help / Support in your account menu.',
-          },
-        ]}
-      />
+        <InfoStrip
+          items={[
+            {
+              icon: Shield,
+              title: "Trusted Professionals",
+              description:
+                "Vetted photographers focused on reliability and beautiful results.",
+            },
+            {
+              icon: Lock,
+              title: "Secure Payments",
+              description:
+                "Payments and confirmations are being wired for a safe checkout flow.",
+            },
+            {
+              icon: Headphones,
+              title: "Support You Can Count On",
+              description:
+                "Reach our team anytime—visit Help / Support in your account menu.",
+            },
+          ]}
+        />
       </div>
-
-      <PhotographerPublicDetailModal
-        photographer={detailPhotographer}
-        open={detailPhotographer != null}
-        onClose={() => setDetailPhotographer(null)}
-        onRequestBooking={(p) => {
-          setDetailPhotographer(null);
-          if (!user) {
-            openLoginModal({ redirectTo: '/photographers' });
-            return;
-          }
-          setBookingPhotographer(p);
-        }}
-        saved={detailPhotographer ? isSaved(detailPhotographer.id) : false}
-        onToggleSave={() => {
-          if (detailPhotographer) toggle(detailPhotographer.id);
-        }}
-        user={user}
-        openLoginModal={(o) => openLoginModal(o)}
-        canRequestBooking={
-          detailPhotographer
-            ? !isOwnDirectoryPhotographerListing(detailPhotographer, {
-                uid: user?.uid,
-                role: userData?.role,
-                directoryId: userData?.photographer?.directoryId,
-              })
-            : true
-        }
-      />
 
       {user && bookingPhotographer ? (
         <BookingRequestModal
