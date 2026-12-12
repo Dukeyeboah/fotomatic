@@ -1696,3 +1696,395 @@ body {
     padding-block: 22px;
   }
 }
+
+/* Shared photographer and admin workspace language. */
+.foto-workspace {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 36px 40px 56px;
+  color: #20231f;
+}
+.foto-workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.foto-eyebrow {
+  color: #85877e;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.foto-workspace-heading h1 {
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
+}
+.foto-workspace-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #22261f;
+  color: white;
+  border-radius: 7px;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.foto-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.foto-metric-card {
+  display: block;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e2e4dc;
+  border-radius: 10px;
+  background: #fff;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+a.foto-metric-card:hover {
+  border-color: #919b77;
+  transform: translateY(-2px);
+}
+.foto-metric-label,
+.foto-metric-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #777c70;
+  font-size: 12px;
+}
+.foto-metric-value {
+  display: block;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  line-height: 1.25;
+  margin: 18px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.foto-metric-foot {
+  font-size: 11px;
+}
+.foto-workspace-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 28px;
+}
+.foto-workspace-shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 7px;
+  border: 1px solid #e1e3d9;
+  font-size: 12px;
+}
+.foto-workspace-shortcuts a:first-child {
+  background: #e8efdb;
+  border-color: #e0e8d1;
+}
+.foto-workspace-shortcuts a:hover {
+  background: #e8efdb;
+}
+.foto-workspace-shortcuts a span {
+  flex: 1;
+}
+.foto-workspace-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.foto-workspace-panel {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e2e4dc;
+  border-radius: 10px;
+  padding: 24px;
+}
+.foto-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.foto-panel-heading h2 {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+}
+.foto-panel-heading a,
+.foto-workspace-empty a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #6c7265;
+}
+.foto-workspace-empty {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #92978b;
+  font-size: 13px;
+  text-align: center;
+}
+.foto-workspace-empty p {
+  color: #606658;
+}
+.foto-earnings-total {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+.foto-earnings-total span {
+  display: block;
+  color: #8b8f83;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.foto-activity-panel {
+  margin-top: 22px;
+}
+.foto-session-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid #eff0eb;
+}
+.foto-session-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.foto-session-row strong,
+.foto-session-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.foto-session-row strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+.foto-session-row small {
+  font-size: 11px;
+  color: #808575;
+  margin-top: 5px;
+}
+.foto-session-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  background: #f3f5ee;
+  border-radius: 6px;
+  color: #7b846b;
+  flex-shrink: 0;
+}
+.foto-session-badge {
+  font-size: 9px;
+  padding: 5px 7px;
+  border-radius: 4px;
+}
+.foto-workspace-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid #dedfd8;
+  margin-top: 30px;
+  scrollbar-width: none;
+}
+.foto-workspace-tabs button {
+  white-space: nowrap;
+  min-height: 46px;
+}
+.foto-admin-shell {
+  background: #f7f8f4;
+}
+.foto-admin-header {
+  min-height: 65px;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #fff;
+  border-bottom: 1px solid #e7e8e1;
+}
+.foto-admin-header > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+}
+.foto-admin-header > div > span {
+  color: #8b8e84;
+}
+.foto-admin-header strong {
+  font-weight: 500;
+}
+.foto-admin-view-site {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #7c8174;
+  margin-right: 8px;
+}
+.foto-admin-sidebar {
+  background: #fdfefa;
+  border-color: #e2e5db;
+  color: #292e22;
+}
+.foto-admin-sidebar > div {
+  border-color: #e2e5db;
+}
+.foto-admin-sidebar nav a {
+  color: #777f6c;
+  min-height: 44px;
+  font-size: 12px;
+}
+.foto-admin-sidebar nav a:hover {
+  background: #f0f3e9;
+  color: #22281b;
+}
+.foto-admin-sidebar nav a[aria-current="page"] {
+  background: #e5edda;
+  color: #26351b;
+}
+.foto-admin-sidebar .foto-wordmark {
+  font-size: 20px;
+}
+.foto-admin-sidebar .foto-wordmark svg {
+  width: 24px;
+}
+.foto-admin-sidebar nav p {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+.foto-admin-content .shadow-sm {
+  box-shadow: none;
+}
+.foto-admin-content .font-serif,
+.foto-studio main .font-serif {
+  font-family: inherit;
+  letter-spacing: -0.025em;
+}
+.foto-admin-content table {
+  font-size: 12px;
+}
+.foto-admin-content th {
+  font-weight: 500;
+  color: #7b8270;
+}
+.foto-workspace :is(a, button, select):focus-visible {
+  outline: 2px solid #758c4a;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .foto-workspace {
+    padding: 26px 24px 40px;
+  }
+  .foto-workspace-columns {
+    grid-template-columns: 1fr;
+  }
+  .foto-metric-card {
+    padding: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .foto-workspace {
+    padding: 22px 16px 32px;
+  }
+  .foto-workspace-heading {
+    margin-bottom: 22px;
+    gap: 12px;
+  }
+  .foto-workspace-heading h1 {
+    font-size: 27px;
+  }
+  .foto-workspace-action {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .foto-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .foto-metric-card {
+    padding: 16px;
+    border-radius: 8px;
+  }
+  .foto-metric-value {
+    font-size: 30px;
+    margin: 12px 0 8px;
+  }
+  .foto-metric-foot {
+    font-size: 10px;
+  }
+  .foto-workspace-shortcuts {
+    gap: 7px;
+    margin: 16px 0 20px;
+  }
+  .foto-workspace-shortcuts a {
+    gap: 6px;
+    padding: 12px 8px;
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .foto-workspace-shortcuts a > svg:last-child {
+    display: none;
+  }
+  .foto-workspace-panel {
+    padding: 18px;
+  }
+  .foto-workspace-tabs {
+    margin-top: 20px;
+  }
+  .foto-admin-header {
+    padding: 10px 16px;
+    min-height: 58px;
+  }
+  .foto-admin-header > div {
+    gap: 8px;
+  }
+  .foto-admin-header > div:first-child > span,
+  .foto-admin-view-site {
+    display: none;
+  }
+  .foto-session-row {
+    flex-wrap: wrap;
+  }
+  .foto-session-badge {
+    max-width: 105px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-metric-card {
+    transition: none;
+  }
+  a.foto-metric-card:hover {
+    transform: none;
+  }
+}

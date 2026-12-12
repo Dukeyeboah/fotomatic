@@ -100,6 +100,8 @@ export function PhotographerLayoutClient({
               ["/photographer/bookings", "Bookings"],
               ["/photographer/messages", "Messages"],
               ["/photographer/calendar", "Calendar"],
+              ["/photographer/earnings", "Earnings"],
+              ["/photographer/reviews", "Reviews"],
               ["/photographer/profile", "My portfolio"],
             ].map(([href, label]) => (
               <Link

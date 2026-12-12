@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Search,
+  LayoutDashboard,
   Compass,
   Bookmark,
   CalendarDays,
@@ -81,9 +82,9 @@ export function FotoMobileNavigation() {
       public: true,
     },
     {
-      href: studio ? "/photographer/favorites" : "/saved",
-      label: "Saved",
-      icon: Bookmark,
+      href: studio ? "/photographer/dashboard" : "/saved",
+      label: studio ? "Studio" : "Saved",
+      icon: studio ? LayoutDashboard : Bookmark,
     },
     {
       href: studio ? "/photographer/bookings" : "/bookings",

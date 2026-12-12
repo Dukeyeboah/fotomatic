@@ -1,465 +1,195 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { photographerProfileHref } from "@/lib/public-profile-url";
-import { CalendarClock, Clock, DollarSign, Star } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Clock,
+  DollarSign,
+  Star,
+  Pencil,
+  MessageCircle,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLoginModal } from "@/contexts/LoginModalContext";
-import { useMergedDirectoryPhotographers } from "@/lib/hooks/use-merged-directory-photographers";
-import { useSavedPhotographerIds } from "@/lib/hooks/use-saved-photographer-ids";
-import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
-import { isOwnDirectoryPhotographerListing } from "@/lib/directory-photographer-self";
-import { BookingRequestModal } from "@/components/booking-request-modal";
-import { DashboardPhotographerCard } from "@/components/dashboard/dashboard-photographer-card";
 import { usePhotographerBookingThreads } from "@/contexts/PhotographerBookingThreadsContext";
-import type { BookingThread } from "@/lib/firebase/booking-threads";
+import { usePhotographerDirectoryReviewStats } from "@/lib/hooks/use-directory-review-stats";
 import {
   countActiveUpcomingBookings,
   countOpenBookingRequests,
   earningsChartPointsFromThreads,
-  earningsMonthOverMonthDeltaPct,
   earningsThisMonthFromThreads,
   formatThreadDateDisplay,
-  lifetimeEarningsFromThreads,
   threadsToActivityFeedItems,
   effectivePhotographerDirectoryId,
 } from "@/lib/photographer-booking-dashboard";
 import { PhotographerStatCard } from "@/components/photographer/photographer-stat-card";
-import { PhotographerBookingRow } from "@/components/photographer/photographer-booking-row";
-import { PhotographerActivityFeed } from "@/components/photographer/photographer-activity-feed";
 import { PhotographerEarningsChart } from "@/components/photographer/photographer-earnings-chart";
-import { PhotographerReviewsPanel } from "@/components/photographer-reviews-panel";
-
-type HomeTab = "overview" | "bookings" | "activity" | "earnings" | "reviews";
-
-const TABS: ReadonlyArray<{ id: HomeTab; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "bookings", label: "Bookings" },
-  { id: "activity", label: "Activity" },
-  { id: "earnings", label: "Earnings" },
-  { id: "reviews", label: "Reviews" },
-];
-
-const PANEL_SCROLL =
-  "max-h-[320px] overflow-y-auto rounded-2xl border border-zinc-200/90 bg-white shadow-sm";
-
-function threadToBookingRowProps(thread: BookingThread) {
-  const dateTime = [
-    formatThreadDateDisplay(thread.eventDate),
-    thread.eventTimeframe,
-    thread.duration,
-  ]
-    .filter((x) => x && String(x).trim())
-    .join(" · ");
-  const status =
-    thread.status === "accepted_pending_payment"
-      ? ("awaiting_payment" as const)
-      : thread.status === "pending_client_response"
-        ? ("awaiting_client" as const)
-        : ("confirmed" as const);
-  const totalLabel =
-    typeof thread.acceptedTotalPrice === "number" &&
-    thread.acceptedTotalPrice > 0
-      ? `$${thread.acceptedTotalPrice.toLocaleString()}`
-      : undefined;
-  return { dateTime, status, totalLabel };
-}
+import { PhotographerActivityFeed } from "@/components/photographer/photographer-activity-feed";
+import { bookingStatusBadge } from "@/lib/booking-status-display";
 
 export function PhotographerHome() {
-  const { threads, loading: threadsLoading } = usePhotographerBookingThreads();
-  const newRequests = countOpenBookingRequests(threads);
-  const upcomingCount = countActiveUpcomingBookings(threads);
-  const earningsMonth = earningsThisMonthFromThreads(threads);
-  const earningsDeltaPct = earningsMonthOverMonthDeltaPct(threads);
-  const lifetime = lifetimeEarningsFromThreads(threads);
-  const chartPoints = earningsChartPointsFromThreads(threads);
-  const activityItems = threadsToActivityFeedItems(threads);
-  const upcomingThreads = threads.filter((t) =>
-    [
-      "accepted_pending_payment",
-      "confirmed",
-      "pending_client_response",
-    ].includes(t.status),
-  );
-  const awaitingPaymentTotal = Math.round(
-    threads
-      .filter((t) => t.status === "accepted_pending_payment")
-      .reduce(
-        (acc, t) =>
-          acc +
-          (typeof t.acceptedTotalPrice === "number" ? t.acceptedTotalPrice : 0),
-        0,
-      ),
-  );
-  const router = useRouter();
   const { user, userData } = useAuth();
-  const { openLoginModal } = useLoginModal();
-  const directory = useMergedDirectoryPhotographers();
-  const { toggle, isSaved } = useSavedPhotographerIds();
-  const reviewStats = usePhotographerDirectoryReviewStats();
-  const [homeTab, setHomeTab] = useState<HomeTab>("overview");
-  const [bookingPhotographer, setBookingPhotographer] = useState<
-    (typeof directory)[number] | null
-  >(null);
-
-  const suggested = useMemo(() => {
-    if (!user) return directory.slice(0, 8);
-    const selfId = `p-${user.uid}`;
-    return directory.filter((p) => p.id !== selfId).slice(0, 8);
-  }, [directory, user]);
-
-  const myListingId = useMemo(
-    () =>
-      user
-        ? effectivePhotographerDirectoryId(
-            user.uid,
-            userData?.photographer?.directoryId,
-          )
-        : "",
-    [user, userData?.photographer?.directoryId],
-  );
-  const myReviewAgg = myListingId ? reviewStats.get(myListingId) : undefined;
-
+  const { threads, loading } = usePhotographerBookingThreads();
+  const stats = usePhotographerDirectoryReviewStats();
+  const listingId = user
+    ? effectivePhotographerDirectoryId(
+        user.uid,
+        userData?.photographer?.directoryId,
+      )
+    : "";
+  const rating = stats.get(listingId);
+  const requests = countOpenBookingRequests(threads);
+  const earnings = earningsThisMonthFromThreads(threads);
+  const sessions = threads
+    .filter((t) =>
+      [
+        "accepted_pending_payment",
+        "confirmed",
+        "pending_client_response",
+      ].includes(t.status),
+    )
+    .slice(0, 5);
+  const activity = threadsToActivityFeedItems(threads).slice(0, 5);
+  const name = userData?.displayName?.trim().split(" ")[0] || "Your studio";
   return (
-    <div className="mx-auto w-full px-4 pb-8 pt-3 sm:px-6 sm:pt-4 lg:px-8">
-      <div className="flex flex-nowrap items-center justify-center gap-0.5 overflow-x-auto border-b border-zinc-200/90 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1">
-        {TABS.map((tab) => {
-          const active = homeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setHomeTab(tab.id)}
-              className={`relative -mb-px shrink-0 cursor-pointer px-2 py-2.5 text-xs transition-colors sm:px-3.5 sm:text-sm ${
-                active
-                  ? "font-medium text-zinc-900"
-                  : "text-zinc-500 hover:text-zinc-800"
-              }`}
-            >
-              {tab.label}
-              {active ? (
-                <span className="absolute inset-x-1.5 bottom-0 h-0.5 rounded-full bg-zinc-900 sm:inset-x-2" />
-              ) : null}
-            </button>
-          );
-        })}
+    <div className="foto-workspace foto-studio-dashboard">
+      <div className="foto-workspace-heading">
+        <div>
+          <p className="foto-eyebrow">Your workspace</p>
+          <h1>{name === "Your studio" ? name : `${name}’s studio`}</h1>
+        </div>
+        <Link href="/photographer/profile" className="foto-workspace-action">
+          <Pencil size={16} /> Edit portfolio
+        </Link>
       </div>
-
-      <div className="mt-6">
-        {homeTab === "overview" ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <PhotographerStatCard
-              label="New Requests"
-              valueDisplay={threadsLoading ? "…" : String(newRequests)}
-              subtext="Awaiting your response"
-              icon={Clock}
-              tintClass="bg-[#f0e8dc]"
-              viewHref="/photographer/bookings"
-              viewLabel="View requests"
-              modalTitle="New requests"
-              modalBody={
-                <p>
-                  You have <strong>{newRequests}</strong> booking request
-                  {newRequests === 1 ? "" : "s"} waiting for a response. Open a
-                  request to accept, suggest a new time, or decline.
-                </p>
-              }
-            />
-            <PhotographerStatCard
-              label="Upcoming Bookings"
-              valueDisplay={threadsLoading ? "…" : String(upcomingCount)}
-              subtext="Accepted or awaiting client"
-              icon={CalendarClock}
-              tintClass="bg-emerald-50/90"
-              viewHref="/photographer/bookings"
-              viewLabel="View bookings"
-              modalTitle="Upcoming bookings"
-              modalBody={
-                <p>
-                  <strong>{upcomingCount}</strong> active booking
-                  {upcomingCount === 1 ? "" : "s"} (accepted, pending payment,
-                  or waiting on the client). Full details are on the Bookings
-                  page.
-                </p>
-              }
-            />
-            <PhotographerStatCard
-              label="Earnings This Month"
-              valueDisplay={
-                threadsLoading ? "…" : `$${earningsMonth.toLocaleString()}`
-              }
-              subtext="Confirmed (paid) bookings only"
-              icon={DollarSign}
-              tintClass="bg-sky-50/90"
-              viewHref="/photographer/earnings"
-              viewLabel="View earnings"
-              modalTitle="Earnings this month"
-              modalBody={
-                <p>
-                  Total of confirmed booking amounts (this calendar month).
-                  Quotes that are only accepted or awaiting payment are not
-                  counted until checkout marks the booking as confirmed:{" "}
-                  <strong>${earningsMonth.toLocaleString()}</strong>.
-                </p>
-              }
-            />
-            <PhotographerStatCard
-              label="Rating"
-              valueDisplay={
-                myReviewAgg && myReviewAgg.count > 0
-                  ? `${myReviewAgg.average.toFixed(1)} ★`
-                  : "—"
-              }
-              subtext={
-                myReviewAgg && myReviewAgg.count > 0
-                  ? `${myReviewAgg.count} client review${myReviewAgg.count === 1 ? "" : "s"}`
-                  : "No reviews yet"
-              }
-              icon={Star}
-              tintClass="bg-violet-50/90"
-              viewHref="/photographer/profile"
-              viewLabel="Edit profile"
-              modalTitle="Your rating"
-              modalBody={
-                <p>
-                  Average from client reviews on your public listing. Encourage
-                  happy clients to leave a star rating from your profile page or
-                  the directory.
-                </p>
-              }
-            />
-          </div>
-        ) : null}
-
-        {homeTab === "bookings" ? (
-          <div>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="font-serif text-xl font-medium text-zinc-900">
-                Upcoming bookings
-              </h2>
-              <Link
-                href="/photographer/bookings"
-                className="text-sm font-semibold text-amber-900 hover:underline"
-              >
-                View all →
-              </Link>
-            </div>
-            <div className={`mt-4 px-4 ${PANEL_SCROLL}`}>
-              {threadsLoading ? (
-                <p className="py-8 text-center text-sm text-zinc-500">
-                  Loading bookings…
-                </p>
-              ) : upcomingThreads.length === 0 ? (
-                <p className="py-8 text-center text-sm text-zinc-600">
-                  No upcoming sessions yet. Accepted bookings will show here.
-                </p>
-              ) : (
-                upcomingThreads.slice(0, 8).map((t) => {
-                  const row = threadToBookingRowProps(t);
-                  return (
-                    <PhotographerBookingRow
-                      key={t.id}
-                      clientName={t.clientName}
-                      shootType={t.eventType}
-                      dateTime={row.dateTime}
-                      status={row.status}
-                      totalLabel={row.totalLabel}
-                      onSendReminder={
-                        row.status === "awaiting_payment"
-                          ? () => {
-                              window.location.href = `/photographer/bookings?thread=${encodeURIComponent(t.id ?? "")}`;
-                            }
-                          : undefined
-                      }
-                    />
-                  );
-                })
-              )}
-            </div>
-          </div>
-        ) : null}
-
-        {homeTab === "earnings" ? (
-          <div className={`p-5 sm:p-6 ${PANEL_SCROLL}`}>
-            <h2 className="font-serif text-lg font-medium text-zinc-900">
-              Earnings overview
-            </h2>
-            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-serif text-2xl font-medium text-zinc-900">
-                ${earningsMonth.toLocaleString()}
-              </p>
-              <span
-                className={`text-sm font-semibold ${
-                  earningsDeltaPct >= 0 ? "text-emerald-700" : "text-red-700"
-                }`}
-              >
-                {earningsDeltaPct >= 0 ? "+" : ""}
-                {earningsDeltaPct}% vs last month
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500">
-              Based on confirmed booking amounts this month
-            </p>
-            <div className="mt-4 rounded-xl bg-zinc-50/80 p-3 ring-1 ring-zinc-100">
-              <PhotographerEarningsChart points={chartPoints} />
-            </div>
-            <dl className="mt-4 space-y-3 border-t border-zinc-100 pt-4 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-zinc-600">Awaiting payment (quotes)</dt>
-                <dd className="font-semibold text-zinc-900">
-                  ${awaitingPaymentTotal.toLocaleString()}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-zinc-600">
-                  Accepted / confirmed (all time)
-                </dt>
-                <dd className="font-semibold text-zinc-900">
-                  ${lifetime.toLocaleString()}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-zinc-600">Open requests</dt>
-                <dd className="font-semibold text-zinc-900">{newRequests}</dd>
-              </div>
-            </dl>
-            <Link
-              href="/photographer/earnings"
-              className="mt-4 inline-block text-sm font-semibold text-amber-900 hover:underline"
-            >
-              Open earnings →
+      <div className="foto-metric-grid">
+        <PhotographerStatCard
+          label="Requests"
+          valueDisplay={loading ? "…" : String(requests)}
+          subtext="Awaiting you"
+          icon={Clock}
+          viewHref="/photographer/bookings"
+        />
+        <PhotographerStatCard
+          label="Bookings"
+          valueDisplay={
+            loading ? "…" : String(countActiveUpcomingBookings(threads))
+          }
+          subtext="Active sessions"
+          icon={CalendarDays}
+          viewHref="/photographer/bookings"
+        />
+        <PhotographerStatCard
+          label="This month"
+          valueDisplay={loading ? "…" : `$${earnings.toLocaleString()}`}
+          subtext="Confirmed earnings"
+          icon={DollarSign}
+          viewHref="/photographer/earnings"
+        />
+        <PhotographerStatCard
+          label="Rating"
+          valueDisplay={rating?.count ? rating.average.toFixed(1) : "—"}
+          subtext={rating?.count ? `${rating.count} reviews` : "No reviews yet"}
+          icon={Star}
+          viewHref="/photographer/reviews"
+        />
+      </div>
+      <div className="foto-workspace-shortcuts">
+        <Link href="/photographer/bookings">
+          <Clock size={18} />
+          <span>Requests</span>
+          <strong>{loading ? "…" : requests}</strong>
+          <ArrowUpRight size={16} />
+        </Link>
+        <Link href="/photographer/calendar">
+          <CalendarDays size={18} />
+          <span>Availability</span>
+          <ArrowUpRight size={16} />
+        </Link>
+        <Link href="/photographer/messages">
+          <MessageCircle size={18} />
+          <span>Messages</span>
+          <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      <div className="foto-workspace-columns">
+        <section className="foto-workspace-panel">
+          <div className="foto-panel-heading">
+            <h2>Upcoming sessions</h2>
+            <Link href="/photographer/bookings">
+              View all <ArrowUpRight size={15} />
             </Link>
           </div>
-        ) : null}
-
-        {homeTab === "activity" ? (
-          <div>
-            <h2 className="font-serif text-xl font-medium text-zinc-900">
-              Recent activity
-            </h2>
-            <div className={`mt-4 p-4 sm:p-5 ${PANEL_SCROLL}`}>
-              {activityItems.length === 0 ? (
-                <p className="py-4 text-center text-sm text-zinc-500">
-                  No recent booking activity yet.
-                </p>
-              ) : (
-                <PhotographerActivityFeed items={activityItems} />
-              )}
-            </div>
-          </div>
-        ) : null}
-
-        {homeTab === "reviews" ? (
-          myListingId ? (
-            <div className={`p-4 sm:p-5 ${PANEL_SCROLL}`}>
-              <h2 className="font-serif text-lg font-medium text-zinc-900">
-                Your reviews
-              </h2>
-              <p className="mt-1 text-sm text-zinc-500">
-                What clients submit from your public profile or the directory.
-              </p>
-              <div className="mt-4">
-                <PhotographerReviewsPanel
-                  photographerDirectoryId={myListingId}
-                  photographerDisplayName={
-                    userData?.displayName?.trim() ||
-                    userData?.username?.trim() ||
-                    "Your listing"
-                  }
-                  viewer={user}
-                  viewerDisplayName={
-                    userData?.displayName?.trim() ||
-                    userData?.username?.trim() ||
-                    null
-                  }
-                  isSelf
-                  onNeedLogin={() => {}}
-                />
-              </div>
+          {loading ? (
+            <p className="foto-workspace-empty">Loading sessions…</p>
+          ) : sessions.length ? (
+            <div className="foto-session-list">
+              {sessions.map((t) => {
+                const badge = bookingStatusBadge(t.status);
+                return (
+                  <Link
+                    key={t.id}
+                    href={`/photographer/bookings?thread=${encodeURIComponent(t.id ?? "")}`}
+                    className="foto-session-row"
+                  >
+                    <span className="foto-session-icon">
+                      <CalendarDays size={21} />
+                    </span>
+                    <span>
+                      <strong>{t.clientName}</strong>
+                      <small>
+                        {t.eventType} · {formatThreadDateDisplay(t.eventDate)}
+                      </small>
+                    </span>
+                    <span className={`foto-session-badge ${badge.className}`}>
+                      {badge.label}
+                    </span>
+                    <ArrowUpRight size={15} />
+                  </Link>
+                );
+              })}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-600">
-              Finish setting up your public profile to collect reviews.{" "}
-              <Link
-                href="/photographer/profile"
-                className="font-semibold text-amber-900 underline"
-              >
-                Edit profile
+            <div className="foto-workspace-empty">
+              <CalendarDays size={28} />
+              <p>No upcoming sessions</p>
+              <Link href="/photographer/calendar">
+                Set your availability <ArrowUpRight size={14} />
               </Link>
-            </p>
-          )
-        ) : null}
+            </div>
+          )}
+        </section>
+        <section className="foto-workspace-panel">
+          <div className="foto-panel-heading">
+            <h2>Earnings</h2>
+            <Link href="/photographer/earnings">
+              Details <ArrowUpRight size={15} />
+            </Link>
+          </div>
+          <p className="foto-earnings-total">
+            ${earnings.toLocaleString()}
+            <span>This month</span>
+          </p>
+          <PhotographerEarningsChart
+            points={earningsChartPointsFromThreads(threads)}
+          />
+        </section>
       </div>
-
-      <section className="mt-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif text-xl font-medium text-zinc-900">
-            Find a photographer
-          </h2>
-          <Link
-            href="/photographer"
-            className="text-sm font-semibold text-amber-900 hover:underline"
-          >
-            Browse all photographers →
+      <section className="foto-workspace-panel foto-activity-panel">
+        <div className="foto-panel-heading">
+          <h2>Recent activity</h2>
+          <Link href="/photographer/bookings">
+            Bookings <ArrowUpRight size={15} />
           </Link>
         </div>
-        <p className="mt-2 max-w-2xl text-sm text-zinc-600">
-          Discover other professionals on Fotomatic—open a profile for details
-          or request a booking.
-        </p>
-        <div className="mt-6 flex justify-center">
-          <div className="flex max-w-5xl gap-4 overflow-x-auto pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {suggested.length === 0 ? (
-              <div className="min-w-0 flex-1 rounded-2xl border border-dashed border-zinc-300 bg-white/60 px-6 py-10 text-center text-sm text-zinc-600">
-                No other photographers are listed yet.{" "}
-                <Link
-                  href="/photographer"
-                  className="font-semibold text-amber-900 underline"
-                >
-                  Open the directory
-                </Link>
-                .
-              </div>
-            ) : (
-              suggested.map((p) => (
-                <DashboardPhotographerCard
-                  key={p.id}
-                  photographer={p}
-                  saved={isSaved(p.id)}
-                  onToggleSave={() => toggle(p.id)}
-                  onOpenDetail={() => router.push(photographerProfileHref(p))}
-                  reviewSummary={reviewStats.get(p.id)}
-                  showRequestBooking={
-                    !isOwnDirectoryPhotographerListing(p, {
-                      uid: user?.uid,
-                      role: userData?.role,
-                      directoryId: userData?.photographer?.directoryId,
-                    })
-                  }
-                  onRequestBooking={() => {
-                    if (!user) {
-                      openLoginModal({ redirectTo: "/photographer" });
-                      return;
-                    }
-                    setBookingPhotographer(p);
-                  }}
-                />
-              ))
-            )}
-          </div>
-        </div>
+        {loading ? (
+          <p className="foto-workspace-empty">Loading activity…</p>
+        ) : activity.length ? (
+          <PhotographerActivityFeed items={activity} />
+        ) : (
+          <p className="foto-workspace-empty">You’re all caught up.</p>
+        )}
       </section>
-
-      {user && bookingPhotographer ? (
-        <BookingRequestModal
-          photographer={bookingPhotographer}
-          user={user}
-          userData={userData}
-          onClose={() => setBookingPhotographer(null)}
-        />
-      ) : null}
     </div>
   );
 }

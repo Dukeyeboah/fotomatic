@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   subscribeAdminEvents,
   subscribeRecentThreads,
@@ -9,31 +9,31 @@ import {
   subscribeRecentApplications,
   type AdminEvent,
   type PhotographerApplication,
-} from '@/lib/firebase/admin';
-import type { BookingThread } from '@/lib/firebase/booking-threads';
-import type { UserData } from '@/lib/firebase/user-profile';
+} from "@/lib/firebase/admin";
+import type { BookingThread } from "@/lib/firebase/booking-threads";
+import type { UserData } from "@/lib/firebase/user-profile";
 import {
   subscribeSupportInboxForAdmin,
   markSupportInboxRead,
   type SupportInboxMessage,
-} from '@/lib/firebase/support-inbox';
+} from "@/lib/firebase/support-inbox";
 import {
   computeAdminDashboardMetrics,
   computeTopPhotographers,
-} from '@/lib/admin-dashboard-metrics';
-import { subscribePhotographersDirectory } from '@/lib/firebase/photographers-directory-admin';
-import type { Photographer } from '@/lib/firebase/firestore';
-import { AdminStatCard } from '@/components/admin/admin-stat-card';
-import { AdminBookingRequestItem } from '@/components/admin/admin-booking-request-item';
-import { AdminSupportMessageItem } from '@/components/admin/admin-support-message-item';
-import { AdminActivityFeed } from '@/components/admin/admin-activity-feed';
-import { AdminTopPhotographersTable } from '@/components/admin/admin-top-photographers-table';
+} from "@/lib/admin-dashboard-metrics";
+import { subscribePhotographersDirectory } from "@/lib/firebase/photographers-directory-admin";
+import type { Photographer } from "@/lib/firebase/firestore";
+import { AdminStatCard } from "@/components/admin/admin-stat-card";
+import { AdminBookingRequestItem } from "@/components/admin/admin-booking-request-item";
+import { AdminSupportMessageItem } from "@/components/admin/admin-support-message-item";
+import { AdminActivityFeed } from "@/components/admin/admin-activity-feed";
+import { AdminTopPhotographersTable } from "@/components/admin/admin-top-photographers-table";
 import {
   ADMIN_RANGE_OPTIONS,
   firestoreTimeMs,
   useAdminDateRange,
   type AdminRangeId,
-} from '@/contexts/AdminDateRangeContext';
+} from "@/contexts/AdminDateRangeContext";
 import {
   CalendarCheck,
   DollarSign,
@@ -42,31 +42,31 @@ import {
   Inbox,
   Activity,
   FileText,
-} from 'lucide-react';
-import { bookingStatusBadge } from '@/lib/booking-status-display';
+} from "lucide-react";
+import { bookingStatusBadge } from "@/lib/booking-status-display";
 
 type AdminHomeTab =
   // | 'bookings_overview'
   // | 'revenue_overview'
-  | 'booking_requests'
+  | "booking_requests"
   // | 'active_bookings'
   // | 'recent_booking_requests'
-  | 'messages'
-  | 'applications'
-  | 'platform_activity'
-  | 'top_photographers';
+  | "messages"
+  | "applications"
+  | "platform_activity"
+  | "top_photographers";
 
-type HistoryRange = '1m' | '6m' | '1y';
+type HistoryRange = "1m" | "6m" | "1y";
 
 const HISTORY_MS: Record<HistoryRange, number> = {
-  '1m': 30 * 24 * 60 * 60 * 1000,
-  '6m': 182 * 24 * 60 * 60 * 1000,
-  '1y': 365 * 24 * 60 * 60 * 1000,
+  "1m": 30 * 24 * 60 * 60 * 1000,
+  "6m": 182 * 24 * 60 * 60 * 1000,
+  "1y": 365 * 24 * 60 * 60 * 1000,
 };
 
 /** Fixed panel body height + vertical scroll for dashboard list cards. */
-const PANEL_BODY = 'mt-3 h-[280px] overflow-y-auto';
-const PANEL_BODY_TIGHT = 'mt-2 h-[280px] overflow-y-auto';
+const PANEL_BODY = "mt-3 h-[280px] overflow-y-auto";
+const PANEL_BODY_TIGHT = "mt-2 h-[280px] overflow-y-auto";
 
 function threadMs(t: BookingThread): number {
   return firestoreTimeMs(t.updatedAt ?? t.createdAt);
@@ -79,38 +79,38 @@ function appMs(a: PhotographerApplication): number {
 function TabBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="ml-1.5 inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-amber-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
-      {count > 99 ? '99+' : count}
+    <span className="ml-1.5 inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
+      {count > 99 ? "99+" : count}
     </span>
   );
 }
 
-function applicationStatusBadge(status: PhotographerApplication['status']): {
+function applicationStatusBadge(status: PhotographerApplication["status"]): {
   label: string;
   className: string;
 } {
-  if (status === 'approved') {
+  if (status === "approved") {
     return {
-      label: 'Approved',
-      className: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
+      label: "Approved",
+      className: "bg-emerald-50 text-emerald-900 ring-emerald-200",
     };
   }
-  if (status === 'declined') {
+  if (status === "declined") {
     return {
-      label: 'Declined',
-      className: 'bg-red-50 text-red-900 ring-red-200',
+      label: "Declined",
+      className: "bg-red-50 text-red-900 ring-red-200",
     };
   }
   return {
-    label: 'Pending',
-    className: 'bg-amber-50 text-amber-950 ring-amber-200',
+    label: "Pending",
+    className: "bg-amber-50 text-amber-950 ring-amber-200",
   };
 }
 
 export function AdminDashboardHome() {
   const { range, setRange, rangeDays, rangeStartMs } = useAdminDateRange();
-  const [homeTab, setHomeTab] = useState<AdminHomeTab>('booking_requests');
-  const [historyRange, setHistoryRange] = useState<HistoryRange>('1m');
+  const [homeTab, setHomeTab] = useState<AdminHomeTab>("booking_requests");
+  const [historyRange, setHistoryRange] = useState<HistoryRange>("1m");
   const [threads, setThreads] = useState<BookingThread[]>([]);
   const [users, setUsers] = useState<UserData[]>([]);
   const [directory, setDirectory] = useState<Photographer[]>([]);
@@ -144,12 +144,7 @@ export function AdminDashboardHome() {
 
   const metrics = useMemo(
     () =>
-      computeAdminDashboardMetrics(
-        threads,
-        users,
-        directory.length,
-        rangeDays,
-      ),
+      computeAdminDashboardMetrics(threads, users, directory.length, rangeDays),
     [threads, users, directory.length, rangeDays],
   );
 
@@ -159,7 +154,7 @@ export function AdminDashboardHome() {
   );
 
   const awaitingRequests = useMemo(
-    () => threads.filter((t) => t.status === 'requested'),
+    () => threads.filter((t) => t.status === "requested"),
     [threads],
   );
 
@@ -171,24 +166,25 @@ export function AdminDashboardHome() {
     () =>
       threads.filter(
         (t) =>
-          t.status === 'accepted_pending_payment' ||
-          t.status === 'confirmed' ||
-          t.status === 'pending_client_response',
+          t.status === "accepted_pending_payment" ||
+          t.status === "confirmed" ||
+          t.status === "pending_client_response",
       ),
     [threads],
   );
 
   const historyThreads = useMemo(() => {
-    const cutoff = Date.now() - HISTORY_MS[historyRange];
+    const cutoff =
+      rangeStartMs + rangeDays * 86400000 - HISTORY_MS[historyRange];
     return [...threads]
       .filter((t) => threadMs(t) >= cutoff)
       .sort((a, b) => threadMs(b) - threadMs(a));
-  }, [threads, historyRange]);
+  }, [threads, historyRange, rangeStartMs, rangeDays]);
 
   const activityEvents = useMemo(
     () =>
       events
-        .filter((e) => e.type !== 'photographer_application')
+        .filter((e) => e.type !== "photographer_application")
         .filter((e) => firestoreTimeMs(e.createdAt) >= rangeStartMs),
     [events, rangeStartMs],
   );
@@ -206,18 +202,19 @@ export function AdminDashboardHome() {
   const pendingApplications = useMemo(
     () =>
       applications
-        .filter((a) => a.status === 'submitted')
+        .filter((a) => a.status === "submitted")
         .sort((a, b) => appMs(b) - appMs(a)),
     [applications],
   );
 
   const applicationHistory = useMemo(() => {
-    const cutoff = Date.now() - HISTORY_MS[historyRange];
+    const cutoff =
+      rangeStartMs + rangeDays * 86400000 - HISTORY_MS[historyRange];
     return applications
-      .filter((a) => a.status !== 'submitted')
+      .filter((a) => a.status !== "submitted")
       .filter((a) => appMs(a) >= cutoff || appMs(a) === 0)
       .sort((a, b) => appMs(b) - appMs(a));
-  }, [applications, historyRange]);
+  }, [applications, historyRange, rangeStartMs, rangeDays]);
 
   const tabs: ReadonlyArray<{
     id: AdminHomeTab;
@@ -227,32 +224,36 @@ export function AdminDashboardHome() {
     // { id: 'bookings_overview', label: 'Bookings overview' },
     // { id: 'revenue_overview', label: 'Revenue overview' },
     {
-      id: 'booking_requests',
-      label: 'Booking requests',
+      id: "booking_requests",
+      label: "Booking requests",
       badge: awaitingRequests.length,
     },
     // { id: 'active_bookings', label: 'Active bookings' },
     // { id: 'recent_booking_requests', label: 'Recent booking requests' },
-    { id: 'messages', label: 'Messages', badge: unreadMessages },
+    { id: "messages", label: "Messages", badge: unreadMessages },
     {
-      id: 'applications',
-      label: 'Applications',
+      id: "applications",
+      label: "Applications",
       badge: pendingApplications.length,
     },
-    { id: 'platform_activity', label: 'Platform activity' },
-    { id: 'top_photographers', label: 'Top photographers' },
+    { id: "platform_activity", label: "Activity" },
+    { id: "top_photographers", label: "Photographers" },
   ];
 
   const rangeLabel =
     rangeDays === 7
-      ? 'this week'
+      ? "this week"
       : rangeDays === 30
-        ? 'last 30 days'
-        : 'last 90 days';
+        ? "last 30 days"
+        : "last 90 days";
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mb-4 flex justify-end">
+    <div className="foto-workspace foto-admin-dashboard">
+      <div className="foto-workspace-heading">
+        <div>
+          <p className="foto-eyebrow">Platform overview</p>
+          <h1>At a glance</h1>
+        </div>
         <select
           value={range}
           onChange={(e) => setRange(e.target.value as AdminRangeId)}
@@ -267,7 +268,7 @@ export function AdminDashboardHome() {
         </select>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="foto-metric-grid">
         <AdminStatCard
           label={`Bookings (${rangeLabel})`}
           value={metrics.totalBookings}
@@ -299,7 +300,7 @@ export function AdminDashboardHome() {
         />
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-1 border-b border-zinc-200/90">
+      <div className="foto-workspace-tabs">
         {tabs.map((tab) => {
           const active = homeTab === tab.id;
           return (
@@ -307,10 +308,11 @@ export function AdminDashboardHome() {
               key={tab.id}
               type="button"
               onClick={() => setHomeTab(tab.id)}
+              aria-pressed={active}
               className={`relative -mb-px flex cursor-pointer items-center px-2.5 py-2.5 text-sm transition-colors sm:px-3.5 ${
                 active
-                  ? 'font-medium text-zinc-900'
-                  : 'text-zinc-500 hover:text-zinc-800'
+                  ? "font-medium text-zinc-900"
+                  : "text-zinc-500 hover:text-zinc-800"
               }`}
             >
               {tab.label}
@@ -324,12 +326,12 @@ export function AdminDashboardHome() {
       </div>
 
       <div className="mt-6">
-        {homeTab === 'booking_requests' ? (
+        {homeTab === "booking_requests" ? (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
                 <div className="flex shrink-0 items-center gap-2">
-                  <Inbox className="h-5 w-5 text-amber-800" strokeWidth={1.75} />
+                  <Inbox className="h-5 w-5 text-zinc-600" strokeWidth={1.75} />
                   <div>
                     <p className="text-sm font-semibold text-zinc-900">
                       Booking requests
@@ -344,7 +346,7 @@ export function AdminDashboardHome() {
                 </p>
                 <Link
                   href="/admin/bookings"
-                  className="mt-2 inline-block shrink-0 text-xs font-semibold text-amber-900 hover:underline"
+                  className="mt-2 inline-block shrink-0 text-xs font-semibold text-zinc-800 hover:underline"
                 >
                   View bookings →
                 </Link>
@@ -358,7 +360,7 @@ export function AdminDashboardHome() {
                         clientName={t.clientName}
                         shootType={t.eventType}
                         location={t.eventLocation}
-                        dateTime={`${t.eventDate}${t.eventTimeframe ? ` · ${t.eventTimeframe}` : ''} · ${t.duration}`}
+                        dateTime={`${t.eventDate}${t.eventTimeframe ? ` · ${t.eventTimeframe}` : ""} · ${t.duration}`}
                         threadId={t.id}
                       />
                     ))
@@ -366,7 +368,7 @@ export function AdminDashboardHome() {
                 </div>
               </div>
 
-              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
                 <div className="flex shrink-0 items-center gap-2">
                   <Activity
                     className="h-5 w-5 text-emerald-800"
@@ -410,7 +412,7 @@ export function AdminDashboardHome() {
               </div>
             </div>
 
-            <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+            <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
               <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="font-semibold text-zinc-900">
@@ -423,9 +425,9 @@ export function AdminDashboardHome() {
                 <div className="flex gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
                   {(
                     [
-                      { id: '1m', label: '1 month' },
-                      { id: '6m', label: '6 months' },
-                      { id: '1y', label: '1 year' },
+                      { id: "1m", label: "1 month" },
+                      { id: "6m", label: "6 months" },
+                      { id: "1y", label: "1 year" },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -434,8 +436,8 @@ export function AdminDashboardHome() {
                       onClick={() => setHistoryRange(opt.id)}
                       className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                         historyRange === opt.id
-                          ? 'bg-white text-zinc-900 shadow-sm'
-                          : 'text-zinc-500 hover:text-zinc-800'
+                          ? "bg-white text-zinc-900 shadow-none"
+                          : "text-zinc-500 hover:text-zinc-800"
                       }`}
                     >
                       {opt.label}
@@ -465,9 +467,9 @@ export function AdminDashboardHome() {
                           </p>
                           <p className="truncate text-xs text-zinc-500">
                             {t.eventType} · {t.eventDate}
-                            {typeof t.acceptedTotalPrice === 'number'
+                            {typeof t.acceptedTotalPrice === "number"
                               ? ` · $${t.acceptedTotalPrice.toLocaleString()}`
-                              : ''}
+                              : ""}
                           </p>
                         </div>
                         <span
@@ -484,13 +486,13 @@ export function AdminDashboardHome() {
           </div>
         ) : null}
 
-        {homeTab === 'messages' ? (
-          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        {homeTab === "messages" ? (
+          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
             <div className="flex shrink-0 items-end justify-between gap-3">
               <h2 className="font-semibold text-zinc-900">Messages</h2>
               <Link
                 href="/admin/messages"
-                className="text-xs font-semibold text-amber-900 hover:underline"
+                className="text-xs font-semibold text-zinc-800 hover:underline"
               >
                 Open inbox →
               </Link>
@@ -515,13 +517,13 @@ export function AdminDashboardHome() {
           </section>
         ) : null}
 
-        {homeTab === 'applications' ? (
+        {homeTab === "applications" ? (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
                 <div className="flex shrink-0 items-center gap-2">
                   <FileText
-                    className="h-5 w-5 text-amber-800"
+                    className="h-5 w-5 text-zinc-600"
                     strokeWidth={1.75}
                   />
                   <div>
@@ -536,20 +538,22 @@ export function AdminDashboardHome() {
                 </p>
                 <Link
                   href="/admin/inbox"
-                  className="mt-2 inline-block shrink-0 text-xs font-semibold text-amber-900 hover:underline"
+                  className="mt-2 inline-block shrink-0 text-xs font-semibold text-zinc-800 hover:underline"
                 >
                   Open applications →
                 </Link>
                 <div className={`${PANEL_BODY} min-h-0 flex-1 space-y-1`}>
                   {pendingApplications.length === 0 ? (
-                    <p className="text-xs text-zinc-500">No pending applications.</p>
+                    <p className="text-xs text-zinc-500">
+                      No pending applications.
+                    </p>
                   ) : (
                     pendingApplications.map((a) => {
                       const badge = applicationStatusBadge(a.status);
                       return (
                         <Link
                           key={a.id}
-                          href={`/admin/applications/${encodeURIComponent(a.id ?? '')}`}
+                          href={`/admin/applications/${encodeURIComponent(a.id ?? "")}`}
                           className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm hover:bg-zinc-50"
                         >
                           <div className="min-w-0">
@@ -557,7 +561,7 @@ export function AdminDashboardHome() {
                               {a.name}
                             </p>
                             <p className="truncate text-xs text-zinc-500">
-                              {[a.city, a.country].filter(Boolean).join(', ')}
+                              {[a.city, a.country].filter(Boolean).join(", ")}
                             </p>
                           </div>
                           <span
@@ -572,7 +576,7 @@ export function AdminDashboardHome() {
                 </div>
               </div>
 
-              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+              <div className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
                 <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 className="font-semibold text-zinc-900">
@@ -585,9 +589,9 @@ export function AdminDashboardHome() {
                   <div className="flex gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
                     {(
                       [
-                        { id: '1m', label: '1 month' },
-                        { id: '6m', label: '6 months' },
-                        { id: '1y', label: '1 year' },
+                        { id: "1m", label: "1 month" },
+                        { id: "6m", label: "6 months" },
+                        { id: "1y", label: "1 year" },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -596,8 +600,8 @@ export function AdminDashboardHome() {
                         onClick={() => setHistoryRange(opt.id)}
                         className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                           historyRange === opt.id
-                            ? 'bg-white text-zinc-900 shadow-sm'
-                            : 'text-zinc-500 hover:text-zinc-800'
+                            ? "bg-white text-zinc-900 shadow-none"
+                            : "text-zinc-500 hover:text-zinc-800"
                         }`}
                       >
                         {opt.label}
@@ -616,7 +620,7 @@ export function AdminDashboardHome() {
                       return (
                         <Link
                           key={a.id}
-                          href={`/admin/applications/${encodeURIComponent(a.id ?? '')}`}
+                          href={`/admin/applications/${encodeURIComponent(a.id ?? "")}`}
                           className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm hover:bg-zinc-50"
                         >
                           <div className="min-w-0">
@@ -624,7 +628,7 @@ export function AdminDashboardHome() {
                               {a.name}
                             </p>
                             <p className="truncate text-xs text-zinc-500">
-                              {[a.city, a.country].filter(Boolean).join(', ')}
+                              {[a.city, a.country].filter(Boolean).join(", ")}
                             </p>
                           </div>
                           <span
@@ -642,27 +646,29 @@ export function AdminDashboardHome() {
           </div>
         ) : null}
 
-        {homeTab === 'platform_activity' ? (
-          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        {homeTab === "platform_activity" ? (
+          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
             <div className="flex shrink-0 items-end justify-between gap-3">
               <div>
                 <h2 className="font-semibold text-zinc-900">
                   Platform activity
                 </h2>
                 <p className="mt-0.5 text-xs text-zinc-500">
-                  Booking lifecycle & system events in the selected range
+                  Recent platform events
                 </p>
               </div>
               <Link
                 href="/admin/inbox"
-                className="text-xs font-semibold text-amber-900 hover:underline"
+                className="text-xs font-semibold text-zinc-800 hover:underline"
               >
                 Open applications →
               </Link>
             </div>
             <div className={`${PANEL_BODY} min-h-0 flex-1`}>
               {activityEvents.length === 0 ? (
-                <p className="text-sm text-zinc-500">No events in this range.</p>
+                <p className="text-sm text-zinc-500">
+                  No events in this range.
+                </p>
               ) : (
                 <AdminActivityFeed events={activityEvents} />
               )}
@@ -670,21 +676,20 @@ export function AdminDashboardHome() {
           </section>
         ) : null}
 
-        {homeTab === 'top_photographers' ? (
-          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        {homeTab === "top_photographers" ? (
+          <section className="flex h-[360px] flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-none">
             <div className="flex shrink-0 items-end justify-between gap-3">
               <div>
                 <h2 className="font-semibold text-zinc-900">
                   Top photographers
                 </h2>
                 <p className="mt-0.5 text-xs text-zinc-500">
-                  Based on bookings in the selected range — click a row to open
-                  their profile
+                  Ranked by bookings
                 </p>
               </div>
               <Link
                 href="/admin/photographers"
-                className="text-xs font-semibold text-amber-900 hover:underline"
+                className="text-xs font-semibold text-zinc-800 hover:underline"
               >
                 Directory →
               </Link>
