@@ -1,9 +1,4 @@
-import { Suspense } from "react";
-import { PhotographersGridClient } from "@/components/photographers-page-client";
+// The photographer layout handles guest entry and signed-in redirection.
 export default function Page() {
-  return (
-    <Suspense fallback={<p className="dp-empty">Loading photographers…</p>}>
-      <PhotographersGridClient variant="embedded" />
-    </Suspense>
-  );
+  return null;
 }

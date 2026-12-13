@@ -22,6 +22,7 @@ export function DashboardLayoutClient({
   children,
   embedPublicProfile = false,
   allowGuest = false,
+  allowPhotographer = false,
   skipRoleRedirect = false,
   loginRedirectTo = "/photographers",
 }: {
@@ -30,6 +31,7 @@ export function DashboardLayoutClient({
   embedPublicProfile?: boolean;
   /** When true, guests see the shell + login instead of a blocking gate. */
   allowGuest?: boolean;
+  allowPhotographer?: boolean;
   /** When true, keep photographers/admins on this page (privacy, terms, etc.). */
   skipRoleRedirect?: boolean;
   loginRedirectTo?: string;
@@ -39,15 +41,17 @@ export function DashboardLayoutClient({
   const router = useRouter();
   const headerVisible = useMobileHeaderVisible();
 
+  const redirectPhotographer = !allowPhotographer && userData?.role === "photographer";
+
   useEffect(() => {
     if (embedPublicProfile || skipRoleRedirect) return;
     if (loading || !user || !userData) return;
     if (userData.role === "admin") {
       router.replace("/admin");
-    } else if (userData.role === "photographer") {
-      router.replace("/photographer");
+    } else if (redirectPhotographer) {
+      router.replace("/photographers");
     }
-  }, [embedPublicProfile, skipRoleRedirect, loading, user, userData, router]);
+  }, [redirectPhotographer, embedPublicProfile, skipRoleRedirect, loading, user, userData, router]);
 
   if (loading) {
     return (
@@ -76,7 +80,7 @@ export function DashboardLayoutClient({
     !embedPublicProfile &&
     !skipRoleRedirect &&
     user &&
-    (userData?.role === "photographer" || userData?.role === "admin")
+    (redirectPhotographer || userData?.role === "admin")
   ) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#faf8f5]">
@@ -86,9 +90,7 @@ export function DashboardLayoutClient({
   }
 
   const logoHref = user
-    ? userData?.role === "photographer"
-      ? "/photographer"
-      : userData?.role === "admin"
+    ? userData?.role === "admin"
         ? "/admin"
         : "/photographers"
     : "/";

@@ -115,8 +115,11 @@ export function AccountMenuDropdown() {
 
           {isPhotographer ? (
             <>
-              <Row href="/photographer" icon={Camera} onClick={close}>
+              <Row href="/photographers" icon={Camera} onClick={close}>
                 Home
+              </Row>
+              <Row href="/photographer/dashboard" icon={LayoutDashboard} onClick={close}>
+                Dashboard
               </Row>
               <Row href="/photographer/profile" icon={UserRound} onClick={close}>
                 My profile

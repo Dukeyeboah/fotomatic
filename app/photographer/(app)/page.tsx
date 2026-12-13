@@ -1,4 +1,4 @@
-import { PhotographerHome } from "@/components/photographer/photographer-home";
+// The photographer layout handles guest entry and signed-in redirection.
 export default function Page() {
-  return <PhotographerHome />;
+  return null;
 }

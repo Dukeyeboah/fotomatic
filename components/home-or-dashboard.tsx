@@ -14,8 +14,6 @@ export function HomeOrDashboard() {
     if (loading || !user || !userData) return;
     if (userData.role === 'admin') {
       router.replace('/admin');
-    } else if (userData.role === 'photographer') {
-      router.replace('/photographer');
     } else {
       router.replace('/photographers');
     }
@@ -49,9 +47,7 @@ export function HomeOrDashboard() {
       <p className="mt-4 text-sm text-zinc-500">
         {userData.role === 'admin'
           ? 'Opening admin…'
-          : userData.role === 'photographer'
-            ? 'Opening your studio…'
-            : 'Opening photographers…'}
+          : 'Opening photographers…'}
       </p>
     </div>
   );

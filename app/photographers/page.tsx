@@ -4,7 +4,7 @@ import { PhotographersGridClient } from '@/components/photographers-page-client'
 
 export default function PhotographersPage() {
   return (
-    <DashboardLayoutClient allowGuest loginRedirectTo="/photographers">
+    <DashboardLayoutClient allowPhotographer allowGuest loginRedirectTo="/photographers">
       <Suspense
         fallback={
           <div className="px-4 py-12 text-center text-sm text-zinc-500 lg:px-10">

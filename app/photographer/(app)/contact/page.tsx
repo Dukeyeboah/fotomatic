@@ -5,7 +5,7 @@ export default function PhotographerContactPage() {
     <ContactSupportContent
       loginRedirectTo="/photographer/contact"
       photographersHref="/photographer"
-      dashboardHref="/photographer"
+      dashboardHref="/photographer/dashboard"
     />
   );
 }

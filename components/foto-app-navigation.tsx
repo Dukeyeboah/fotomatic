@@ -72,7 +72,7 @@ export function FotoMobileNavigation() {
   const studio = userData?.role === "photographer";
   const items = [
     {
-      href: studio ? "/photographer/directory" : "/photographers",
+      href: "/photographers",
       label: "Discover",
       icon: Compass,
       public: true,

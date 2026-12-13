@@ -59,7 +59,7 @@ export function WorkspaceShell({
       <div className="dp-body">
         <header className="dp-header">
           <Link
-            href={admin ? "/admin" : "/photographer/dashboard"}
+            href={admin ? "/admin" : "/photographers"}
             aria-label="Fotomatic workspace"
           >
             <FotoWordmark />
@@ -81,14 +81,7 @@ export function WorkspaceShell({
             <Link
               key={href}
               href={href}
-              aria-current={
-                path === href ||
-                (!admin &&
-                  path === "/photographer" &&
-                  href === "/photographer/dashboard")
-                  ? "page"
-                  : undefined
-              }
+              aria-current={path === href ? "page" : undefined}
             >
               <Icon size={16} />
               {label}
@@ -112,14 +105,7 @@ export function WorkspaceShell({
           <Link
             key={href}
             href={href}
-            aria-current={
-              path === href ||
-              (!admin &&
-                path === "/photographer" &&
-                href === "/photographer/dashboard")
-                ? "page"
-                : undefined
-            }
+            aria-current={path === href ? "page" : undefined}
           >
             <Icon size={20} />
             <span>{label}</span>
